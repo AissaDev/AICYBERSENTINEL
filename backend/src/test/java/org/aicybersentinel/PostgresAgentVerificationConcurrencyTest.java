@@ -41,7 +41,7 @@ class PostgresAgentVerificationConcurrencyTest {
                 "postgres-concurrency-test-agent",
                 "integration-test-opaque-reference",
                 Base64.getEncoder().encodeToString(keyPair.getPublic().getEncoded()),
-                List.of());
+                List.of("tools:demo:read"));
         RegistrationResponse registration = post(
                 "/api/v1/agents", registrationRequest, RegistrationResponse.class).getBody();
         assertThat(registration).isNotNull();
