@@ -38,7 +38,7 @@ public class SecurityEventController {
                     || request.occurredAt() == null
                     || request.severity() == null
                     || !request.severity().matches("INFO|WARN|HIGH|CRITICAL")
-                    || (request.resourceReference() != null && request.resourceReference().length() > 200)) {
+                    || (request.resourceReference() != null && !request.resourceReference().matches("[A-Za-z0-9._:/-]{1,200}"))) {
                 throw new ApiException(HttpStatus.BAD_REQUEST, "Event payload validation failed");
             }
             return eventService.accept(agentId, timestamp, nonce, signature, rawBody, request);
