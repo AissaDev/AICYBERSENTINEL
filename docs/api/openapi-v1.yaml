@@ -229,6 +229,1345 @@ paths:
           description: Agent not found
         '503':
           description: Administrative API is not configured
+  /api/v1/agents/{agentId}/authorize:
+    post:
+      summary: Evaluate a signed tool capability request
+      operationId: authorizeAgentTool
+      description: The signature covers agent ID, timestamp, nonce, HTTP method, path and SHA-256 hex digest of the exact raw UTF-8 request body, joined by LF newlines. A DENY decision is returned as HTTP 200 and is recorded as a TOOL_ACCESS_DENIED security event.
+      parameters:
+        - $ref: '#/components/parameters/AgentId'
+        - name: X-Agent-Timestamp
+          in: header
+          required: true
+          schema:
+            type: string
+            pattern: '^[0-9]{13}    post:
+      summary: Submit a signed security event
+      operationId: submitSecurityEvent
+      description: Signature covers agent ID, timestamp, nonce, HTTP method, path and SHA-256 hex digest of the exact raw UTF-8 request body, joined by LF newlines.
+      parameters:
+        - name: X-Agent-Id
+          in: header
+          required: true
+          schema:
+            type: string
+            format: uuid
+        - name: X-Agent-Timestamp
+          in: header
+          required: true
+          schema:
+            type: integer
+            format: int64
+        - name: X-Agent-Nonce
+          in: header
+          required: true
+          schema:
+            type: string
+            minLength: 16
+            maxLength: 128
+        - name: X-Agent-Signature
+          in: header
+          required: true
+          schema:
+            type: string
+            description: Base64-encoded Ed25519 signature
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SecurityEventRequest'
+      responses:
+        '200':
+          description: Event accepted
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SecurityEvent'
+        '400':
+          description: Invalid event
+        '401':
+          description: Authentication failed, agent inactive or replay detected
+        '403':
+          description: Agent has not been granted submit:security-events
+        '413':
+          description: Payload exceeds 16 KiB
+components:
+  parameters:
+    AgentId:
+      name: agentId
+      in: path
+      required: true
+      schema:
+        type: string
+        format: uuid
+    AdminKey:
+      name: X-Admin-Key
+      in: header
+      required: true
+      schema:
+        type: string
+      description: Administrative secret configured by the operator; never publish its value.
+  schemas:
+    AuthorizeToolRequest:
+      type: object
+      additionalProperties: false
+      required: [capability]
+      properties:
+        capability:
+          type: string
+          minLength: 2
+          maxLength: 80
+          pattern: '^[a-z][a-z0-9._:-]{1,79}      type: object
+      additionalProperties: false
+      required: [displayName, operatorReference, publicKeyBase64, capabilities]
+      properties:
+        displayName:
+          type: string
+          minLength: 1
+          maxLength: 120
+          description: Public display name. Must not contain personal data, prompts or secrets.
+        operatorReference:
+          type: string
+          minLength: 1
+          maxLength: 160
+          pattern: '^[A-Za-z0-9._:-]{1,160}$'
+          description: Opaque internal operator reference; never returned in public metadata.
+        publicKeyBase64:
+          type: string
+          minLength: 1
+          maxLength: 512
+          description: Ed25519 public key in Base64-encoded X.509 SubjectPublicKeyInfo format.
+        capabilities:
+          description: Operator-declared capabilities; these are not grants or authorization.
+          type: array
+          minItems: 1
+          maxItems: 30
+          items:
+            type: string
+            minLength: 2
+            maxLength: 80
+            pattern: '^[a-z][a-z0-9._:-]{1,79}$'
+    VerifyAgentRequest:
+      type: object
+      additionalProperties: false
+      required: [signatureBase64]
+      properties:
+        signatureBase64:
+          type: string
+          minLength: 1
+          maxLength: 256
+          description: Base64-encoded Ed25519 signature over the exact challenge signingMessage.
+    ChangeAgentStatusRequest:
+      type: object
+      additionalProperties: false
+      required: [status]
+      properties:
+        status:
+          type: string
+          enum: [SUSPENDED, REVOKED]
+    SetAgentCapabilitiesRequest:
+      type: object
+      additionalProperties: false
+      required: [grantedCapabilities]
+      properties:
+        grantedCapabilities:
+          type: array
+          description: Empty array revokes every granted capability.
+          maxItems: 30
+          items:
+            type: string
+            minLength: 2
+            maxLength: 80
+            pattern: '^[a-z][a-z0-9._:-]{1,79}$'
+    AgentCapabilities:
+      type: object
+      required: [agentId, grantedCapabilities]
+      properties:
+        agentId:
+          type: string
+          format: uuid
+        grantedCapabilities:
+          type: array
+          items:
+            type: string
+    RegistrationResponse:
+      type: object
+      required: [agentId, status, challenge, expiresAt, signingMessage]
+      properties:
+        agentId:
+          type: string
+          format: uuid
+        status:
+          type: string
+          enum: [PENDING]
+        challenge:
+          type: string
+        expiresAt:
+          type: string
+          format: date-time
+        signingMessage:
+          type: string
+    Agent:
+      type: object
+      required: [id, displayName, capabilities, status, createdAt]
+      properties:
+        id:
+          type: string
+          format: uuid
+        displayName:
+          type: string
+        capabilities:
+          type: array
+          items:
+            type: string
+        status:
+          type: string
+          enum: [PENDING, ACTIVE, SUSPENDED, REVOKED]
+        createdAt:
+          type: string
+          format: date-time
+    SecurityEventRequest:
+      type: object
+      additionalProperties: false
+      required: [eventType, occurredAt, severity]
+      properties:
+        eventType:
+          type: string
+          minLength: 2
+          maxLength: 80
+          pattern: '^[A-Z][A-Z0-9_]{1,79}$'
+        occurredAt:
+          type: string
+          format: date-time
+        severity:
+          type: string
+          enum: [INFO, WARN, HIGH, CRITICAL]
+        resourceReference:
+          type: string
+          minLength: 1
+          maxLength: 200
+          pattern: '^[A-Za-z0-9._:/-]{1,200}$'
+          description: Optional opaque resource identifier; never include personal data or secrets.
+    SecurityEvent:
+      type: object
+      required: [eventId, agentId, eventType, occurredAt, severity, receivedAt]
+      properties:
+        eventId:
+          type: string
+          format: uuid
+        agentId:
+          type: string
+          format: uuid
+        eventType:
+          type: string
+        occurredAt:
+          type: string
+          format: date-time
+        severity:
+          type: string
+          enum: [INFO, WARN, HIGH, CRITICAL]
+        receivedAt:
+          type: string
+          format: date-time
+    AuditEvent:
+      type: object
+      required: [id, agentId, action, actorType, occurredAt]
+      properties:
+        id:
+          type: string
+          format: uuid
+        agentId:
+          type: string
+          format: uuid
+        action:
+          type: string
+        actorType:
+          type: string
+        occurredAt:
+          type: string
+          format: date-time
+    SecurityAlert:
+      type: object
+      required: [id, agentId, ruleId, severity, title, description, evidenceEventId, status, createdAt]
+      properties:
+        id:
+          type: string
+          format: uuid
+        agentId:
+          type: string
+          format: uuid
+        ruleId:
+          type: string
+        severity:
+          type: string
+          enum: [HIGH, CRITICAL]
+        title:
+          type: string
+        description:
+          type: string
+        evidenceEventId:
+          type: string
+          format: uuid
+        status:
+          type: string
+          enum: [OPEN]
+        createdAt:
+          type: string
+          format: date-time
+
+        - name: X-Agent-Nonce
+          in: header
+          required: true
+          schema:
+            type: string
+            minLength: 16
+            maxLength: 128
+        - name: X-Agent-Signature
+          in: header
+          required: true
+          schema:
+            type: string
+            description: Base64-encoded Ed25519 signature
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AuthorizeToolRequest'
+      responses:
+        '200':
+          description: Authorization decision; DENY is a normal policy result, not an HTTP error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AuthorizationDecision'
+        '400':
+          description: Invalid authorization request
+        '401':
+          description: Unknown or inactive agent, invalid signature, stale timestamp or replay
+        '413':
+          description: Payload exceeds 16 KiB
+  /api/v1/events:
+    post:
+      summary: Submit a signed security event
+      operationId: submitSecurityEvent
+      description: Signature covers agent ID, timestamp, nonce, HTTP method, path and SHA-256 hex digest of the exact raw UTF-8 request body, joined by LF newlines.
+      parameters:
+        - name: X-Agent-Id
+          in: header
+          required: true
+          schema:
+            type: string
+            format: uuid
+        - name: X-Agent-Timestamp
+          in: header
+          required: true
+          schema:
+            type: integer
+            format: int64
+        - name: X-Agent-Nonce
+          in: header
+          required: true
+          schema:
+            type: string
+            minLength: 16
+            maxLength: 128
+        - name: X-Agent-Signature
+          in: header
+          required: true
+          schema:
+            type: string
+            description: Base64-encoded Ed25519 signature
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SecurityEventRequest'
+      responses:
+        '200':
+          description: Event accepted
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SecurityEvent'
+        '400':
+          description: Invalid event
+        '401':
+          description: Authentication failed, agent inactive or replay detected
+        '403':
+          description: Agent has not been granted submit:security-events
+        '413':
+          description: Payload exceeds 16 KiB
+components:
+  parameters:
+    AgentId:
+      name: agentId
+      in: path
+      required: true
+      schema:
+        type: string
+        format: uuid
+    AdminKey:
+      name: X-Admin-Key
+      in: header
+      required: true
+      schema:
+        type: string
+      description: Administrative secret configured by the operator; never publish its value.
+  schemas:
+    RegisterAgentRequest:
+      type: object
+      additionalProperties: false
+      required: [displayName, operatorReference, publicKeyBase64, capabilities]
+      properties:
+        displayName:
+          type: string
+          minLength: 1
+          maxLength: 120
+          description: Public display name. Must not contain personal data, prompts or secrets.
+        operatorReference:
+          type: string
+          minLength: 1
+          maxLength: 160
+          pattern: '^[A-Za-z0-9._:-]{1,160}$'
+          description: Opaque internal operator reference; never returned in public metadata.
+        publicKeyBase64:
+          type: string
+          minLength: 1
+          maxLength: 512
+          description: Ed25519 public key in Base64-encoded X.509 SubjectPublicKeyInfo format.
+        capabilities:
+          description: Operator-declared capabilities; these are not grants or authorization.
+          type: array
+          minItems: 1
+          maxItems: 30
+          items:
+            type: string
+            minLength: 2
+            maxLength: 80
+            pattern: '^[a-z][a-z0-9._:-]{1,79}$'
+    VerifyAgentRequest:
+      type: object
+      additionalProperties: false
+      required: [signatureBase64]
+      properties:
+        signatureBase64:
+          type: string
+          minLength: 1
+          maxLength: 256
+          description: Base64-encoded Ed25519 signature over the exact challenge signingMessage.
+    ChangeAgentStatusRequest:
+      type: object
+      additionalProperties: false
+      required: [status]
+      properties:
+        status:
+          type: string
+          enum: [SUSPENDED, REVOKED]
+    SetAgentCapabilitiesRequest:
+      type: object
+      additionalProperties: false
+      required: [grantedCapabilities]
+      properties:
+        grantedCapabilities:
+          type: array
+          description: Empty array revokes every granted capability.
+          maxItems: 30
+          items:
+            type: string
+            minLength: 2
+            maxLength: 80
+            pattern: '^[a-z][a-z0-9._:-]{1,79}$'
+    AgentCapabilities:
+      type: object
+      required: [agentId, grantedCapabilities]
+      properties:
+        agentId:
+          type: string
+          format: uuid
+        grantedCapabilities:
+          type: array
+          items:
+            type: string
+    RegistrationResponse:
+      type: object
+      required: [agentId, status, challenge, expiresAt, signingMessage]
+      properties:
+        agentId:
+          type: string
+          format: uuid
+        status:
+          type: string
+          enum: [PENDING]
+        challenge:
+          type: string
+        expiresAt:
+          type: string
+          format: date-time
+        signingMessage:
+          type: string
+    Agent:
+      type: object
+      required: [id, displayName, capabilities, status, createdAt]
+      properties:
+        id:
+          type: string
+          format: uuid
+        displayName:
+          type: string
+        capabilities:
+          type: array
+          items:
+            type: string
+        status:
+          type: string
+          enum: [PENDING, ACTIVE, SUSPENDED, REVOKED]
+        createdAt:
+          type: string
+          format: date-time
+    SecurityEventRequest:
+      type: object
+      additionalProperties: false
+      required: [eventType, occurredAt, severity]
+      properties:
+        eventType:
+          type: string
+          minLength: 2
+          maxLength: 80
+          pattern: '^[A-Z][A-Z0-9_]{1,79}$'
+        occurredAt:
+          type: string
+          format: date-time
+        severity:
+          type: string
+          enum: [INFO, WARN, HIGH, CRITICAL]
+        resourceReference:
+          type: string
+          minLength: 1
+          maxLength: 200
+          pattern: '^[A-Za-z0-9._:/-]{1,200}$'
+          description: Optional opaque resource identifier; never include personal data or secrets.
+    SecurityEvent:
+      type: object
+      required: [eventId, agentId, eventType, occurredAt, severity, receivedAt]
+      properties:
+        eventId:
+          type: string
+          format: uuid
+        agentId:
+          type: string
+          format: uuid
+        eventType:
+          type: string
+        occurredAt:
+          type: string
+          format: date-time
+        severity:
+          type: string
+          enum: [INFO, WARN, HIGH, CRITICAL]
+        receivedAt:
+          type: string
+          format: date-time
+    AuditEvent:
+      type: object
+      required: [id, agentId, action, actorType, occurredAt]
+      properties:
+        id:
+          type: string
+          format: uuid
+        agentId:
+          type: string
+          format: uuid
+        action:
+          type: string
+        actorType:
+          type: string
+        occurredAt:
+          type: string
+          format: date-time
+    SecurityAlert:
+      type: object
+      required: [id, agentId, ruleId, severity, title, description, evidenceEventId, status, createdAt]
+      properties:
+        id:
+          type: string
+          format: uuid
+        agentId:
+          type: string
+          format: uuid
+        ruleId:
+          type: string
+        severity:
+          type: string
+          enum: [HIGH, CRITICAL]
+        title:
+          type: string
+        description:
+          type: string
+        evidenceEventId:
+          type: string
+          format: uuid
+        status:
+          type: string
+          enum: [OPEN]
+        createdAt:
+          type: string
+          format: date-time
+
+        resourceReference:
+          type: string
+          minLength: 1
+          maxLength: 200
+          pattern: '^[A-Za-z0-9._:/-]{1,200}      type: object
+      additionalProperties: false
+      required: [displayName, operatorReference, publicKeyBase64, capabilities]
+      properties:
+        displayName:
+          type: string
+          minLength: 1
+          maxLength: 120
+          description: Public display name. Must not contain personal data, prompts or secrets.
+        operatorReference:
+          type: string
+          minLength: 1
+          maxLength: 160
+          pattern: '^[A-Za-z0-9._:-]{1,160}$'
+          description: Opaque internal operator reference; never returned in public metadata.
+        publicKeyBase64:
+          type: string
+          minLength: 1
+          maxLength: 512
+          description: Ed25519 public key in Base64-encoded X.509 SubjectPublicKeyInfo format.
+        capabilities:
+          description: Operator-declared capabilities; these are not grants or authorization.
+          type: array
+          minItems: 1
+          maxItems: 30
+          items:
+            type: string
+            minLength: 2
+            maxLength: 80
+            pattern: '^[a-z][a-z0-9._:-]{1,79}$'
+    VerifyAgentRequest:
+      type: object
+      additionalProperties: false
+      required: [signatureBase64]
+      properties:
+        signatureBase64:
+          type: string
+          minLength: 1
+          maxLength: 256
+          description: Base64-encoded Ed25519 signature over the exact challenge signingMessage.
+    ChangeAgentStatusRequest:
+      type: object
+      additionalProperties: false
+      required: [status]
+      properties:
+        status:
+          type: string
+          enum: [SUSPENDED, REVOKED]
+    SetAgentCapabilitiesRequest:
+      type: object
+      additionalProperties: false
+      required: [grantedCapabilities]
+      properties:
+        grantedCapabilities:
+          type: array
+          description: Empty array revokes every granted capability.
+          maxItems: 30
+          items:
+            type: string
+            minLength: 2
+            maxLength: 80
+            pattern: '^[a-z][a-z0-9._:-]{1,79}$'
+    AgentCapabilities:
+      type: object
+      required: [agentId, grantedCapabilities]
+      properties:
+        agentId:
+          type: string
+          format: uuid
+        grantedCapabilities:
+          type: array
+          items:
+            type: string
+    RegistrationResponse:
+      type: object
+      required: [agentId, status, challenge, expiresAt, signingMessage]
+      properties:
+        agentId:
+          type: string
+          format: uuid
+        status:
+          type: string
+          enum: [PENDING]
+        challenge:
+          type: string
+        expiresAt:
+          type: string
+          format: date-time
+        signingMessage:
+          type: string
+    Agent:
+      type: object
+      required: [id, displayName, capabilities, status, createdAt]
+      properties:
+        id:
+          type: string
+          format: uuid
+        displayName:
+          type: string
+        capabilities:
+          type: array
+          items:
+            type: string
+        status:
+          type: string
+          enum: [PENDING, ACTIVE, SUSPENDED, REVOKED]
+        createdAt:
+          type: string
+          format: date-time
+    SecurityEventRequest:
+      type: object
+      additionalProperties: false
+      required: [eventType, occurredAt, severity]
+      properties:
+        eventType:
+          type: string
+          minLength: 2
+          maxLength: 80
+          pattern: '^[A-Z][A-Z0-9_]{1,79}$'
+        occurredAt:
+          type: string
+          format: date-time
+        severity:
+          type: string
+          enum: [INFO, WARN, HIGH, CRITICAL]
+        resourceReference:
+          type: string
+          minLength: 1
+          maxLength: 200
+          pattern: '^[A-Za-z0-9._:/-]{1,200}$'
+          description: Optional opaque resource identifier; never include personal data or secrets.
+    SecurityEvent:
+      type: object
+      required: [eventId, agentId, eventType, occurredAt, severity, receivedAt]
+      properties:
+        eventId:
+          type: string
+          format: uuid
+        agentId:
+          type: string
+          format: uuid
+        eventType:
+          type: string
+        occurredAt:
+          type: string
+          format: date-time
+        severity:
+          type: string
+          enum: [INFO, WARN, HIGH, CRITICAL]
+        receivedAt:
+          type: string
+          format: date-time
+    AuditEvent:
+      type: object
+      required: [id, agentId, action, actorType, occurredAt]
+      properties:
+        id:
+          type: string
+          format: uuid
+        agentId:
+          type: string
+          format: uuid
+        action:
+          type: string
+        actorType:
+          type: string
+        occurredAt:
+          type: string
+          format: date-time
+    SecurityAlert:
+      type: object
+      required: [id, agentId, ruleId, severity, title, description, evidenceEventId, status, createdAt]
+      properties:
+        id:
+          type: string
+          format: uuid
+        agentId:
+          type: string
+          format: uuid
+        ruleId:
+          type: string
+        severity:
+          type: string
+          enum: [HIGH, CRITICAL]
+        title:
+          type: string
+        description:
+          type: string
+        evidenceEventId:
+          type: string
+          format: uuid
+        status:
+          type: string
+          enum: [OPEN]
+        createdAt:
+          type: string
+          format: date-time
+
+        - name: X-Agent-Nonce
+          in: header
+          required: true
+          schema:
+            type: string
+            minLength: 16
+            maxLength: 128
+        - name: X-Agent-Signature
+          in: header
+          required: true
+          schema:
+            type: string
+            description: Base64-encoded Ed25519 signature
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AuthorizeToolRequest'
+      responses:
+        '200':
+          description: Authorization decision; DENY is a normal policy result, not an HTTP error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AuthorizationDecision'
+        '400':
+          description: Invalid authorization request
+        '401':
+          description: Unknown or inactive agent, invalid signature, stale timestamp or replay
+        '413':
+          description: Payload exceeds 16 KiB
+  /api/v1/events:
+    post:
+      summary: Submit a signed security event
+      operationId: submitSecurityEvent
+      description: Signature covers agent ID, timestamp, nonce, HTTP method, path and SHA-256 hex digest of the exact raw UTF-8 request body, joined by LF newlines.
+      parameters:
+        - name: X-Agent-Id
+          in: header
+          required: true
+          schema:
+            type: string
+            format: uuid
+        - name: X-Agent-Timestamp
+          in: header
+          required: true
+          schema:
+            type: integer
+            format: int64
+        - name: X-Agent-Nonce
+          in: header
+          required: true
+          schema:
+            type: string
+            minLength: 16
+            maxLength: 128
+        - name: X-Agent-Signature
+          in: header
+          required: true
+          schema:
+            type: string
+            description: Base64-encoded Ed25519 signature
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SecurityEventRequest'
+      responses:
+        '200':
+          description: Event accepted
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SecurityEvent'
+        '400':
+          description: Invalid event
+        '401':
+          description: Authentication failed, agent inactive or replay detected
+        '403':
+          description: Agent has not been granted submit:security-events
+        '413':
+          description: Payload exceeds 16 KiB
+components:
+  parameters:
+    AgentId:
+      name: agentId
+      in: path
+      required: true
+      schema:
+        type: string
+        format: uuid
+    AdminKey:
+      name: X-Admin-Key
+      in: header
+      required: true
+      schema:
+        type: string
+      description: Administrative secret configured by the operator; never publish its value.
+  schemas:
+    RegisterAgentRequest:
+      type: object
+      additionalProperties: false
+      required: [displayName, operatorReference, publicKeyBase64, capabilities]
+      properties:
+        displayName:
+          type: string
+          minLength: 1
+          maxLength: 120
+          description: Public display name. Must not contain personal data, prompts or secrets.
+        operatorReference:
+          type: string
+          minLength: 1
+          maxLength: 160
+          pattern: '^[A-Za-z0-9._:-]{1,160}$'
+          description: Opaque internal operator reference; never returned in public metadata.
+        publicKeyBase64:
+          type: string
+          minLength: 1
+          maxLength: 512
+          description: Ed25519 public key in Base64-encoded X.509 SubjectPublicKeyInfo format.
+        capabilities:
+          description: Operator-declared capabilities; these are not grants or authorization.
+          type: array
+          minItems: 1
+          maxItems: 30
+          items:
+            type: string
+            minLength: 2
+            maxLength: 80
+            pattern: '^[a-z][a-z0-9._:-]{1,79}$'
+    VerifyAgentRequest:
+      type: object
+      additionalProperties: false
+      required: [signatureBase64]
+      properties:
+        signatureBase64:
+          type: string
+          minLength: 1
+          maxLength: 256
+          description: Base64-encoded Ed25519 signature over the exact challenge signingMessage.
+    ChangeAgentStatusRequest:
+      type: object
+      additionalProperties: false
+      required: [status]
+      properties:
+        status:
+          type: string
+          enum: [SUSPENDED, REVOKED]
+    SetAgentCapabilitiesRequest:
+      type: object
+      additionalProperties: false
+      required: [grantedCapabilities]
+      properties:
+        grantedCapabilities:
+          type: array
+          description: Empty array revokes every granted capability.
+          maxItems: 30
+          items:
+            type: string
+            minLength: 2
+            maxLength: 80
+            pattern: '^[a-z][a-z0-9._:-]{1,79}$'
+    AgentCapabilities:
+      type: object
+      required: [agentId, grantedCapabilities]
+      properties:
+        agentId:
+          type: string
+          format: uuid
+        grantedCapabilities:
+          type: array
+          items:
+            type: string
+    RegistrationResponse:
+      type: object
+      required: [agentId, status, challenge, expiresAt, signingMessage]
+      properties:
+        agentId:
+          type: string
+          format: uuid
+        status:
+          type: string
+          enum: [PENDING]
+        challenge:
+          type: string
+        expiresAt:
+          type: string
+          format: date-time
+        signingMessage:
+          type: string
+    Agent:
+      type: object
+      required: [id, displayName, capabilities, status, createdAt]
+      properties:
+        id:
+          type: string
+          format: uuid
+        displayName:
+          type: string
+        capabilities:
+          type: array
+          items:
+            type: string
+        status:
+          type: string
+          enum: [PENDING, ACTIVE, SUSPENDED, REVOKED]
+        createdAt:
+          type: string
+          format: date-time
+    SecurityEventRequest:
+      type: object
+      additionalProperties: false
+      required: [eventType, occurredAt, severity]
+      properties:
+        eventType:
+          type: string
+          minLength: 2
+          maxLength: 80
+          pattern: '^[A-Z][A-Z0-9_]{1,79}$'
+        occurredAt:
+          type: string
+          format: date-time
+        severity:
+          type: string
+          enum: [INFO, WARN, HIGH, CRITICAL]
+        resourceReference:
+          type: string
+          minLength: 1
+          maxLength: 200
+          pattern: '^[A-Za-z0-9._:/-]{1,200}$'
+          description: Optional opaque resource identifier; never include personal data or secrets.
+    SecurityEvent:
+      type: object
+      required: [eventId, agentId, eventType, occurredAt, severity, receivedAt]
+      properties:
+        eventId:
+          type: string
+          format: uuid
+        agentId:
+          type: string
+          format: uuid
+        eventType:
+          type: string
+        occurredAt:
+          type: string
+          format: date-time
+        severity:
+          type: string
+          enum: [INFO, WARN, HIGH, CRITICAL]
+        receivedAt:
+          type: string
+          format: date-time
+    AuditEvent:
+      type: object
+      required: [id, agentId, action, actorType, occurredAt]
+      properties:
+        id:
+          type: string
+          format: uuid
+        agentId:
+          type: string
+          format: uuid
+        action:
+          type: string
+        actorType:
+          type: string
+        occurredAt:
+          type: string
+          format: date-time
+    SecurityAlert:
+      type: object
+      required: [id, agentId, ruleId, severity, title, description, evidenceEventId, status, createdAt]
+      properties:
+        id:
+          type: string
+          format: uuid
+        agentId:
+          type: string
+          format: uuid
+        ruleId:
+          type: string
+        severity:
+          type: string
+          enum: [HIGH, CRITICAL]
+        title:
+          type: string
+        description:
+          type: string
+        evidenceEventId:
+          type: string
+          format: uuid
+        status:
+          type: string
+          enum: [OPEN]
+        createdAt:
+          type: string
+          format: date-time
+
+          description: Optional opaque resource reference; never include customer data or secrets.
+    AuthorizationDecision:
+      type: object
+      required: [agentId, capability, decision, reason, evaluatedAt]
+      properties:
+        agentId:
+          type: string
+          format: uuid
+        capability:
+          type: string
+        decision:
+          type: string
+          enum: [ALLOW, DENY]
+        reason:
+          type: string
+          enum: [CAPABILITY_GRANTED, CAPABILITY_NOT_GRANTED]
+        evaluatedAt:
+          type: string
+          format: date-time
+    RegisterAgentRequest:
+      type: object
+      additionalProperties: false
+      required: [displayName, operatorReference, publicKeyBase64, capabilities]
+      properties:
+        displayName:
+          type: string
+          minLength: 1
+          maxLength: 120
+          description: Public display name. Must not contain personal data, prompts or secrets.
+        operatorReference:
+          type: string
+          minLength: 1
+          maxLength: 160
+          pattern: '^[A-Za-z0-9._:-]{1,160}$'
+          description: Opaque internal operator reference; never returned in public metadata.
+        publicKeyBase64:
+          type: string
+          minLength: 1
+          maxLength: 512
+          description: Ed25519 public key in Base64-encoded X.509 SubjectPublicKeyInfo format.
+        capabilities:
+          description: Operator-declared capabilities; these are not grants or authorization.
+          type: array
+          minItems: 1
+          maxItems: 30
+          items:
+            type: string
+            minLength: 2
+            maxLength: 80
+            pattern: '^[a-z][a-z0-9._:-]{1,79}$'
+    VerifyAgentRequest:
+      type: object
+      additionalProperties: false
+      required: [signatureBase64]
+      properties:
+        signatureBase64:
+          type: string
+          minLength: 1
+          maxLength: 256
+          description: Base64-encoded Ed25519 signature over the exact challenge signingMessage.
+    ChangeAgentStatusRequest:
+      type: object
+      additionalProperties: false
+      required: [status]
+      properties:
+        status:
+          type: string
+          enum: [SUSPENDED, REVOKED]
+    SetAgentCapabilitiesRequest:
+      type: object
+      additionalProperties: false
+      required: [grantedCapabilities]
+      properties:
+        grantedCapabilities:
+          type: array
+          description: Empty array revokes every granted capability.
+          maxItems: 30
+          items:
+            type: string
+            minLength: 2
+            maxLength: 80
+            pattern: '^[a-z][a-z0-9._:-]{1,79}$'
+    AgentCapabilities:
+      type: object
+      required: [agentId, grantedCapabilities]
+      properties:
+        agentId:
+          type: string
+          format: uuid
+        grantedCapabilities:
+          type: array
+          items:
+            type: string
+    RegistrationResponse:
+      type: object
+      required: [agentId, status, challenge, expiresAt, signingMessage]
+      properties:
+        agentId:
+          type: string
+          format: uuid
+        status:
+          type: string
+          enum: [PENDING]
+        challenge:
+          type: string
+        expiresAt:
+          type: string
+          format: date-time
+        signingMessage:
+          type: string
+    Agent:
+      type: object
+      required: [id, displayName, capabilities, status, createdAt]
+      properties:
+        id:
+          type: string
+          format: uuid
+        displayName:
+          type: string
+        capabilities:
+          type: array
+          items:
+            type: string
+        status:
+          type: string
+          enum: [PENDING, ACTIVE, SUSPENDED, REVOKED]
+        createdAt:
+          type: string
+          format: date-time
+    SecurityEventRequest:
+      type: object
+      additionalProperties: false
+      required: [eventType, occurredAt, severity]
+      properties:
+        eventType:
+          type: string
+          minLength: 2
+          maxLength: 80
+          pattern: '^[A-Z][A-Z0-9_]{1,79}$'
+        occurredAt:
+          type: string
+          format: date-time
+        severity:
+          type: string
+          enum: [INFO, WARN, HIGH, CRITICAL]
+        resourceReference:
+          type: string
+          minLength: 1
+          maxLength: 200
+          pattern: '^[A-Za-z0-9._:/-]{1,200}$'
+          description: Optional opaque resource identifier; never include personal data or secrets.
+    SecurityEvent:
+      type: object
+      required: [eventId, agentId, eventType, occurredAt, severity, receivedAt]
+      properties:
+        eventId:
+          type: string
+          format: uuid
+        agentId:
+          type: string
+          format: uuid
+        eventType:
+          type: string
+        occurredAt:
+          type: string
+          format: date-time
+        severity:
+          type: string
+          enum: [INFO, WARN, HIGH, CRITICAL]
+        receivedAt:
+          type: string
+          format: date-time
+    AuditEvent:
+      type: object
+      required: [id, agentId, action, actorType, occurredAt]
+      properties:
+        id:
+          type: string
+          format: uuid
+        agentId:
+          type: string
+          format: uuid
+        action:
+          type: string
+        actorType:
+          type: string
+        occurredAt:
+          type: string
+          format: date-time
+    SecurityAlert:
+      type: object
+      required: [id, agentId, ruleId, severity, title, description, evidenceEventId, status, createdAt]
+      properties:
+        id:
+          type: string
+          format: uuid
+        agentId:
+          type: string
+          format: uuid
+        ruleId:
+          type: string
+        severity:
+          type: string
+          enum: [HIGH, CRITICAL]
+        title:
+          type: string
+        description:
+          type: string
+        evidenceEventId:
+          type: string
+          format: uuid
+        status:
+          type: string
+          enum: [OPEN]
+        createdAt:
+          type: string
+          format: date-time
+
+        - name: X-Agent-Nonce
+          in: header
+          required: true
+          schema:
+            type: string
+            minLength: 16
+            maxLength: 128
+        - name: X-Agent-Signature
+          in: header
+          required: true
+          schema:
+            type: string
+            description: Base64-encoded Ed25519 signature
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AuthorizeToolRequest'
+      responses:
+        '200':
+          description: Authorization decision; DENY is a normal policy result, not an HTTP error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AuthorizationDecision'
+        '400':
+          description: Invalid authorization request
+        '401':
+          description: Unknown or inactive agent, invalid signature, stale timestamp or replay
+        '413':
+          description: Payload exceeds 16 KiB
   /api/v1/events:
     post:
       summary: Submit a signed security event
