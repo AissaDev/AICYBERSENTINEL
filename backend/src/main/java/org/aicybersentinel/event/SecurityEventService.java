@@ -1,6 +1,5 @@
 package org.aicybersentinel.event;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
 import java.nio.charset.StandardCharsets;
 import java.security.KeyFactory;
 import java.security.MessageDigest;
@@ -28,10 +27,8 @@ public class SecurityEventService {
     private final SecurityEventRepository events;
     private final long maxClockSkewSeconds;
 
-    public SecurityEventService(AgentService agentService,
-                                RequestNonceRepository nonces,
+    public SecurityEventService(AgentService agentService, RequestNonceRepository nonces,
                                 SecurityEventRepository events,
-                                ObjectMapper objectMapper,
                                 @Value("${aicybersentinel.request.max-clock-skew-seconds:300}") long maxClockSkewSeconds) {
         this.agentService = agentService;
         this.nonces = nonces;
@@ -51,7 +48,8 @@ public class SecurityEventService {
             throw new ApiException(HttpStatus.UNAUTHORIZED, "Invalid request timestamp");
         }
         long now = Instant.now().toEpochMilli();
-        if (Math.abs(now - timestamp) > maxClockSkewSeconds * 1000L) {
+        long allowedSkew = maxClockSkewSeconds * 1000L;
+        if (timestamp < now - allowedSkew || timestamp > now + allowedSkew) {
             throw new ApiException(HttpStatus.UNAUTHORIZED, "Request timestamp outside allowed window");
         }
         if (nonce == null || !nonce.matches("[A-Za-z0-9_-]{16,128}")) {
