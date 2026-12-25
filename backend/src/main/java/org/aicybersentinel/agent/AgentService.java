@@ -108,11 +108,34 @@ public class AgentService {
         return toResponse(agent);
     }
 
+    @Transactional
+    public AgentCapabilitiesResponse setGrantedCapabilities(String agentId, List<String> grantedCapabilities) {
+        Agent agent = findAgent(agentId);
+        if (agent.getStatus() == AgentStatus.REVOKED) {
+            throw new ApiException(HttpStatus.CONFLICT, "Revoked identities cannot receive capabilities");
+        }
+        List<String> normalized = grantedCapabilities.stream().distinct().sorted().toList();
+        agent.setGrantedCapabilitiesJson(writeCapabilities(normalized));
+        auditService.record(agentId, "AGENT_CAPABILITIES_UPDATED", "ADMIN");
+        return new AgentCapabilitiesResponse(agentId, normalized);
+    }
+
     @Transactional(readOnly = true)
-    public Agent requireActiveAgent(String agentId) {
+    public Agent requireActiveAgentWithCapability(String agentId, String requiredCapability) {
         Agent agent = findAgent(agentId);
         if (agent.getStatus() != AgentStatus.ACTIVE) {
             throw new ApiException(HttpStatus.UNAUTHORIZED, "Agent is not active");
+        }
+        try {
+            List<String> granted = objectMapper.readValue(agent.getGrantedCapabilitiesJson(),
+                    new TypeReference<>() { });
+            if (!granted.contains(requiredCapability)) {
+                throw new ApiException(HttpStatus.FORBIDDEN, "Agent is not granted the required capability");
+            }
+        } catch (ApiException exception) {
+            throw exception;
+        } catch (Exception exception) {
+            throw new IllegalStateException("Stored granted capabilities are invalid", exception);
         }
         return agent;
     }
