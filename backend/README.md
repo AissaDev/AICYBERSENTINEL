@@ -79,7 +79,7 @@ Run:
 
     mvn -B -ntp -f backend/pom.xml clean verify
 
-The suite includes isolated H2 API-flow tests and a PostgreSQL Testcontainers integration test that applies Flyway migrations and validates the Hibernate schema against PostgreSQL. Docker must be available when running the full Maven verification suite.
+The suite includes isolated H2 API-flow tests and a PostgreSQL integration test that applies Flyway migrations and validates the Hibernate schema against a real PostgreSQL service. GitHub Actions provisions this service for every backend verification run. To run the PostgreSQL test locally, start the Compose database and set AICYSENTINEL_TEST_POSTGRES_URL, SPRING_DATASOURCE_URL, SPRING_DATASOURCE_USERNAME and SPRING_DATASOURCE_PASSWORD before running Maven.
 
 ## Preview limitations
 
