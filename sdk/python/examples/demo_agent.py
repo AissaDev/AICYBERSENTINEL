@@ -13,7 +13,7 @@ from uuid import uuid4
 
 import requests
 
-from aicybersentinel import AgentClient, AgentIdentity
+from aicybersentinel import AgentClient, AgentGateway, AgentIdentity
 
 
 def validate_base_url(base_url: str) -> None:
@@ -76,7 +76,7 @@ def main() -> int:
             identity=identity,
             display_name="AICyberSentinel demo agent",
             operator_reference=operator_reference,
-            declared_capabilities=["submit:security-events"],
+            declared_capabilities=["submit:security-events", "tools:demo:read"],
         )
         agent_id = registration["agentId"]
         client.verify(agent_id, identity, registration["signingMessage"])
@@ -90,10 +90,27 @@ def main() -> int:
     grant = requests.patch(
         f"{base_url}/api/v1/admin/agents/{agent_id}/capabilities",
         headers={"X-Admin-Key": admin_key},
-        json={"grantedCapabilities": ["submit:security-events"]},
+        json={"grantedCapabilities": ["submit:security-events", "tools:demo:read"]},
         timeout=10,
     )
     grant.raise_for_status()
+
+    gateway = AgentGateway(client, agent_id, identity)
+    allowed_result = gateway.invoke(
+        "tools:demo:read",
+        "tool:demo-catalog",
+        lambda: "synthetic catalog result",
+    )
+    print(f"Allowed demo tool result: {allowed_result}")
+
+    try:
+        gateway.invoke(
+            "tools:demo:write",
+            "data:customer-records",
+            lambda: "THIS MUST NEVER EXECUTE",
+        )
+    except PermissionError as exc:
+        print(f"Blocked ungranted tool call: {exc}")
 
     event = client.submit_event(
         agent_id=agent_id,
@@ -106,6 +123,7 @@ def main() -> int:
 
     print(f"Agent ID: {agent_id}")
     print(f"Security event accepted: {event.get('eventId', 'yes')}")
+    print("The denied tool call was recorded by the server; no customer data was accessed.")
     print("A synthetic detection signal was submitted; no exploit payload or real prompt was used.")
     print(f"Open AgentShield: {base_url}/")
     print("The encrypted private key and agent ID are kept in sdk/python/examples/.local-demo/.")
