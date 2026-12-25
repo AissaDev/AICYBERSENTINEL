@@ -32,7 +32,7 @@ public class EventPayloadLimitFilter extends OncePerRequestFilter {
         String contextPath = request.getContextPath();
         String path = requestUri.substring(contextPath.length());
         boolean signedEvent = "/api/v1/events".equals(path);
-        boolean toolAuthorization = path.matches("/api/v1/agents/[0-9a-fA-F-]{36}/authorize");
+        boolean toolAuthorization = path.matches("/api/v1/agents/[^/]{1,64}/authorize");
         return !"POST".equalsIgnoreCase(request.getMethod()) || !(signedEvent || toolAuthorization);
     }
 
