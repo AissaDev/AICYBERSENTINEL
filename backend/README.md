@@ -14,7 +14,7 @@ From the repository root, set strong local secrets before starting the stack:
     export AICYSENTINEL_ADMIN_API_KEY="$(openssl rand -hex 32)"
     docker compose up --build -d
 
-The Compose file refuses to start if either secret is missing. The API and AgentShield console are available at http://localhost:8080/ and the API listens on port 8080. PostgreSQL listens on port 5432; both ports bind to loopback only for local development. Open the console in your browser and connect using the administrator key. Check readiness with:
+The Compose file refuses to start if either secret is missing. The API and AgentShield console are available at <http://localhost:8080/>. PostgreSQL listens on port 5432; both ports bind to loopback only for local development. Open the console in your browser and connect using the administrator key. Check readiness with:
 
     curl http://localhost:8080/actuator/health
 
@@ -26,14 +26,15 @@ To remove the local database volume as well, use docker compose down -v. This pe
 
 ## Run the API from source
 
-1. Set POSTGRES_PASSWORD to a strong local secret and start PostgreSQL: docker compose up -d postgres
+1. Set POSTGRES_PASSWORD to a strong local secret and start PostgreSQL: docker compose up -d postgres.
 2. Set AICYSENTINEL_ADMIN_API_KEY to a high-entropy secret.
 3. Set SPRING_DATASOURCE_PASSWORD to the same POSTGRES_PASSWORD used by Compose.
-4. Start the API: mvn -f backend/pom.xml spring-boot:run
+4. Start the API: mvn -f backend/pom.xml spring-boot:run.
 
 ## API endpoints
 
-- AgentShield console: GET /\n- Health: GET /actuator/health
+- AgentShield console: GET /
+- Health: GET /actuator/health
 - Register an agent: POST /api/v1/agents
 - Verify key possession: POST /api/v1/agents/{agentId}/verify
 - Read identity metadata: GET /api/v1/agents/{agentId}
@@ -41,10 +42,16 @@ To remove the local database volume as well, use docker compose down -v. This pe
 - Grant or replace permissions: PATCH /api/v1/admin/agents/{agentId}/capabilities
 - Read lifecycle audit history: GET /api/v1/admin/agents/{agentId}/audit
 - Read security event history: GET /api/v1/admin/agents/{agentId}/events
-- Read rule-based alerts: GET /api/v1/admin/agents/{agentId}/alerts\n- List recent agent inventory: GET /api/v1/admin/agents\n- List recent alerts across agents: GET /api/v1/admin/agents/alerts
+- Read rule-based alerts: GET /api/v1/admin/agents/{agentId}/alerts
+- List recent agent inventory: GET /api/v1/admin/agents
+- List recent alerts across agents: GET /api/v1/admin/agents/alerts
 - Submit security event: POST /api/v1/events
 
 Administrative endpoints require the X-Admin-Key header. The API returns 503 for admin operations if no key is configured. Newly registered agents receive no granted capabilities. An administrator must explicitly grant submit:security-events before an active agent can submit events; otherwise the API denies the request. To revoke every grant, send an empty array: {"grantedCapabilities":[]}.
+
+## AgentShield console
+
+The console is a minimal, read-only operator interface served by the same backend. It displays the latest 100 agent identities and latest 100 alerts across agents. The administrator key is held in page memory only and is not stored in browser storage. See the [console guide](../docs/operations/AGENTSHIELD-CONSOLE.md).
 
 ## Registration proof
 
