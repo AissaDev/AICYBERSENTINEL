@@ -10,6 +10,10 @@
 4. Select **Connect** to load the latest agent inventory and security alerts.
 5. Use **Refresh** to request updated data or **Disconnect** to clear the key from the page's memory.
 
+## Populate a local demo instance
+
+From `sdk/python`, install the SDK and follow the [end-to-end demo instructions](../../sdk/python/examples/README.md). The example creates a verified agent and submits a synthetic signal so the console is not empty. It uses no real attack payload or customer data.
+
 ## What it displays
 
 - Up to 100 most recently registered agent identities.
