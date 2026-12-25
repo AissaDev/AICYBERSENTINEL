@@ -56,14 +56,14 @@ The intended operator experience is to discover and inventory AI agents, underst
 
 ## First milestone: v0.1.0 preview
 
-The first public preview focuses on a self-hostable agent registry, cryptographic proof of key possession, structured security-event intake, a least-privilege policy baseline, explainable detection alerts, a Python agent SDK, audit records, PostgreSQL persistence and automated tests.
+The first public preview includes a self-hostable agent registry, cryptographic proof of key possession, structured security-event intake, a least-privilege policy baseline, explainable detection alerts, a Python agent SDK, audit records, PostgreSQL persistence, automated tests and a minimal read-only AgentShield operator console.
 
 - [Python SDK](sdk/python/README.md)
 - [Detection rules](docs/detection/RULES.md)
 - [v0.1.0 product scope](docs/product/V0.1-SCOPE.md)
 - [Implementation architecture](docs/architecture/DECISIONS-V0.1.md)
 - [Release readiness checklist](docs/release/RELEASE-CHECKLIST.md)
-- [Backend quick start](backend/README.md)
+- [Backend quick start](backend/README.md)\n- [AgentShield console guide](docs/operations/AGENTSHIELD-CONSOLE.md)
 - [Deployment security baseline](docs/operations/DEPLOYMENT-SECURITY.md)
 
 ## Privacy and GDPR
