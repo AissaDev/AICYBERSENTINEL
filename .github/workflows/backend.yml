@@ -31,7 +31,7 @@ jobs:
       AICYSENTINEL_BASE_URL: http://localhost:8080
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
       - name: Set up Python
         uses: actions/setup-python@v5
         with:
@@ -101,7 +101,7 @@ jobs:
       SPRING_DATASOURCE_PASSWORD: integration-test-password
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
       - name: Set up Java
         uses: actions/setup-java@v4
         with:
