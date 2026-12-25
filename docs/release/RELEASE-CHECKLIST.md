@@ -1,6 +1,6 @@
-# v0.1.0 Release Readiness Checklist
+# v0.1.0-rc.1 Release Readiness Checklist
 
-**Candidate status:** v0.1.0-preview is prepared for project-owner review but has not been published.
+**Candidate status:** v0.1.0-rc.1 is prepared for project-owner review but has not been published.
 
 A checked item means the implementation or documentation exists and has passed the corresponding repository check. Final release approval still requires a green pipeline on the exact candidate commit and the project owner's acceptance.
 
@@ -50,10 +50,11 @@ A checked item means the implementation or documentation exists and has passed t
 ## Release
 
 - [ ] CI is green on the exact final release-candidate commit after all changes are merged.
-- [ ] Runtime/package versions, release tag and changelog are aligned.
+- [x] Runtime, SDK, API and Docker artifact versions are aligned to v0.1.0-rc.1.
+- [ ] Final v0.1.0 release tag and checksums are generated after project-owner approval.
 - [ ] Release artifacts and checksums are generated.
 - [x] Candidate release notes state preview status, installation steps and known limitations.
-- [ ] Project owner has reviewed and approved v0.1.0-preview.
+- [ ] Project owner has reviewed and approved v0.1.0-rc.1.
 
 ## Release boundary
 
