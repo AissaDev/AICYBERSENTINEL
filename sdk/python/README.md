@@ -54,6 +54,10 @@ Declared capabilities are descriptive metadata, not permissions. An administrato
 
 The SDK signs the exact UTF-8 JSON bytes sent over the wire, including a timestamp, one-time nonce, HTTP method, path and SHA-256 body digest. The server rejects stale timestamps and replayed nonces.
 
+## End-to-end local demo
+
+To populate the AgentShield console with a real demo identity and a synthetic security signal, follow [examples/README.md](examples/README.md). The script uses an encrypted local key file and an administrator key from the environment; it does not send prompts or exploit payloads.
+
 ## Privacy and operational notes
 
 - Use opaque operator and resource references; never put personal data, prompts, secrets or customer content in public metadata.

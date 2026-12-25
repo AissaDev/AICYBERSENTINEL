@@ -51,7 +51,7 @@ Administrative endpoints require the X-Admin-Key header. The API returns 503 for
 
 ## AgentShield console
 
-The console is a minimal, read-only operator interface served by the same backend. It displays the latest 100 agent identities and latest 100 alerts across agents. The administrator key is held in page memory only and is not stored in browser storage. See the [console guide](../docs/operations/AGENTSHIELD-CONSOLE.md).
+The console is a minimal, read-only operator interface served by the same backend. To populate it with a verified demo agent and synthetic security alerts, follow the [Python end-to-end demo guide](../sdk/python/examples/README.md). It displays the latest 100 agent identities and latest 100 alerts across agents. The administrator key is held in page memory only and is not stored in browser storage. See the [console guide](../docs/operations/AGENTSHIELD-CONSOLE.md).
 
 ## Registration proof
 

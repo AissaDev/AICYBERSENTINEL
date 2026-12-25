@@ -3,6 +3,7 @@
 ## Product and functionality
 
 - [ ] Agent registration and lifecycle work end to end.
+- [ ] The end-to-end demo smoke test verifies a real signed event and resulting alerts in the console.
 - [ ] Read-only AgentShield console loads real inventory and alert data after admin authentication.
 - [ ] Proof-of-possession verification uses Ed25519 and replay-resistant challenges.
 - [ ] Concurrent proof submissions cannot consume the same challenge twice.
