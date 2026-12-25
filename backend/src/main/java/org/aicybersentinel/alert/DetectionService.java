@@ -1,6 +1,7 @@
 package org.aicybersentinel.alert;
 
 import java.time.Instant;
+import java.util.List;
 import java.util.Set;
 import java.util.UUID;
 import org.aicybersentinel.event.SecurityEvent;
@@ -52,8 +53,17 @@ public class DetectionService {
     }
 
     @Transactional(readOnly = true)
-    public java.util.List<SecurityAlertResponse> findForAgent(String agentId) {
-        return alerts.findTop100ByAgentIdOrderByCreatedAtDesc(agentId).stream()
+    public List<SecurityAlertResponse> findForAgent(String agentId) {
+        return mapAlerts(alerts.findTop100ByAgentIdOrderByCreatedAtDesc(agentId));
+    }
+
+    @Transactional(readOnly = true)
+    public List<SecurityAlertResponse> findRecent() {
+        return mapAlerts(alerts.findTop100ByOrderByCreatedAtDesc());
+    }
+
+    private List<SecurityAlertResponse> mapAlerts(List<SecurityAlert> records) {
+        return records.stream()
                 .map(alert -> new SecurityAlertResponse(alert.getId(), alert.getAgentId(),
                         alert.getRuleId(), alert.getSeverity(), alert.getTitle(), alert.getDescription(),
                         alert.getEvidenceEventId(), alert.getStatus(), alert.getCreatedAt()))
