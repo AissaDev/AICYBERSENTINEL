@@ -47,6 +47,15 @@ public class AgentAdminController {
         return agentService.changeStatus(agentId, request.status());
     }
 
+    @PatchMapping("/{agentId}/capabilities")
+    public AgentCapabilitiesResponse setCapabilities(
+            @PathVariable String agentId,
+            @RequestHeader("X-Admin-Key") String suppliedKey,
+            @Valid @RequestBody SetAgentCapabilitiesRequest request) {
+        requireAdmin(suppliedKey);
+        return agentService.setGrantedCapabilities(agentId, request.grantedCapabilities());
+    }
+
     @GetMapping("/{agentId}/audit")
     public List<AuditEventResponse> audit(@PathVariable String agentId,
                                           @RequestHeader("X-Admin-Key") String suppliedKey) {
