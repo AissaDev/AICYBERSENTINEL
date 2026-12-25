@@ -20,6 +20,25 @@ jobs:
   verify:
     name: Java 21 build, tests and container
     runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_DB: aicybersentinel
+          POSTGRES_USER: aicybersentinel
+          POSTGRES_PASSWORD: integration-test-password
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U aicybersentinel -d aicybersentinel"
+          --health-interval 5s
+          --health-timeout 3s
+          --health-retries 10
+    env:
+      AICYSENTINEL_TEST_POSTGRES_URL: jdbc:postgresql://localhost:5432/aicybersentinel
+      SPRING_DATASOURCE_URL: jdbc:postgresql://localhost:5432/aicybersentinel
+      SPRING_DATASOURCE_USERNAME: aicybersentinel
+      SPRING_DATASOURCE_PASSWORD: integration-test-password
     steps:
       - name: Checkout
         uses: actions/checkout@v4
