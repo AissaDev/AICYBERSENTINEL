@@ -46,9 +46,9 @@ The intended operator experience is to discover and inventory AI agents, underst
 | Capability | Purpose |
 |---|---|
 | Agent identity | Know which agent is connecting and who operates it. |
-| Agent SDK | Integrate Python agents using local Ed25519 keys and signed security-event requests. |
+| Agent SDK | Integrate Python agents using local Ed25519 keys, signed policy checks and security-event requests. |
 | Registration and lifecycle | Track enrollment, verification, suspension and revocation. |
-| Access control | Apply explicit, least-privilege permissions; declared capabilities never grant access by themselves. |
+| Access control | Signed authorization decisions and the reference SDK gateway wrapper prevent ungranted tool callables from running when routed through the wrapper. |
 | Security monitoring | Collect structured security signals without collecting full prompts by default. |
 | Threat detection | Apply explainable baseline rules and highlight suspicious patterns with evidence and uncertainty. |
 | Audit and response | Help teams investigate events and make accountable response decisions. |
@@ -63,8 +63,10 @@ The first public preview includes a self-hostable agent registry, cryptographic 
 - [Detection rules](docs/detection/RULES.md)
 - [v0.1.0 product scope](docs/product/V0.1-SCOPE.md)
 - [Implementation architecture](docs/architecture/DECISIONS-V0.1.md)
+- [Agent gateway and policy enforcement](docs/architecture/AGENT-GATEWAY.md)
 - [Release readiness checklist](docs/release/RELEASE-CHECKLIST.md)
-- [Backend quick start](backend/README.md)\n- [AgentShield console guide](docs/operations/AGENTSHIELD-CONSOLE.md)
+- [Backend quick start](backend/README.md)
+- [AgentShield console guide](docs/operations/AGENTSHIELD-CONSOLE.md)
 - [Deployment security baseline](docs/operations/DEPLOYMENT-SECURITY.md)
 - [Continuous security scanning](docs/operations/CONTINUOUS-SECURITY-SCANNING.md)
 
