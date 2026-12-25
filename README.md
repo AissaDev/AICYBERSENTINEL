@@ -15,7 +15,6 @@
   <img alt="Status: early preview" src="https://img.shields.io/badge/Status-early%20preview-orange.svg" />
 </p>
 
-
 ## AgentShield dashboard — product vision
 
 <p align="center">
