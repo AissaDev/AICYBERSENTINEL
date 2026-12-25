@@ -129,22 +129,29 @@ public class AgentService {
 
     @Transactional(readOnly = true)
     public Agent requireActiveAgentWithCapability(String agentId, String requiredCapability) {
-        Agent agent = findAgent(agentId);
+        return requireActiveAgentWithCapability(findAgent(agentId), requiredCapability);
+    }
+
+    @Transactional(readOnly = true)
+    public Agent requireActiveAgentWithCapability(Agent agent, String requiredCapability) {
         if (agent.getStatus() != AgentStatus.ACTIVE) {
             throw new ApiException(HttpStatus.UNAUTHORIZED, "Agent is not active");
         }
+        if (!hasGrantedCapability(agent, requiredCapability)) {
+            throw new ApiException(HttpStatus.FORBIDDEN, "Agent is not granted the required capability");
+        }
+        return agent;
+    }
+
+    @Transactional(readOnly = true)
+    public boolean hasGrantedCapability(Agent agent, String capability) {
         try {
             List<String> granted = objectMapper.readValue(agent.getGrantedCapabilitiesJson(),
                     new TypeReference<>() { });
-            if (!granted.contains(requiredCapability)) {
-                throw new ApiException(HttpStatus.FORBIDDEN, "Agent is not granted the required capability");
-            }
-        } catch (ApiException exception) {
-            throw exception;
+            return granted.contains(capability);
         } catch (Exception exception) {
             throw new IllegalStateException("Stored granted capabilities are invalid", exception);
         }
-        return agent;
     }
 
     private Agent findAgent(String id) {
