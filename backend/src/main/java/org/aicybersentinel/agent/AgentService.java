@@ -125,7 +125,7 @@ public class AgentService {
     private AgentResponse toResponse(Agent agent) {
         try {
             List<String> capabilities = objectMapper.readValue(agent.getCapabilitiesJson(), new TypeReference<>() { });
-            return new AgentResponse(agent.getId(), agent.getDisplayName(), agent.getOperatorReference(),
+            return new AgentResponse(agent.getId(), agent.getDisplayName(),
                     capabilities, agent.getStatus(), agent.getCreatedAt());
         } catch (Exception exception) {
             throw new IllegalStateException("Stored agent capabilities are invalid", exception);

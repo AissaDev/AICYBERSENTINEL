@@ -10,5 +10,5 @@ public record SubmitSecurityEventRequest(
         @NotBlank @Pattern(regexp = "[A-Z][A-Z0-9_]{1,79}") String eventType,
         @NotNull Instant occurredAt,
         @NotBlank @Pattern(regexp = "INFO|WARN|HIGH|CRITICAL") String severity,
-        @Size(max = 200) String resourceReference) {
+        @Pattern(regexp = "[A-Za-z0-9._:/-]{1,200}") @Size(max = 200) String resourceReference) {
 }

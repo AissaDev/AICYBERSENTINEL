@@ -202,6 +202,112 @@ components:
         operatorReference:
           type: string
           maxLength: 160
+          pattern: '^[A-Za-z0-9._:-]{1,160}
+        publicKeyBase64:
+          type: string
+          description: Ed25519 public key in Base64-encoded X.509 SubjectPublicKeyInfo format.
+        capabilities:
+          type: array
+          maxItems: 30
+          items:
+            type: string
+            maxLength: 80
+            pattern: '^[a-z][a-z0-9._:-]{1,79}
+    RegistrationResponse:
+      type: object
+      required: [agentId, status, challenge, expiresAt, signingMessage]
+      properties:
+        agentId:
+          type: string
+          format: uuid
+        status:
+          type: string
+          enum: [PENDING]
+        challenge:
+          type: string
+        expiresAt:
+          type: string
+          format: date-time
+        signingMessage:
+          type: string
+    Agent:
+      type: object
+      required: [id, displayName, capabilities, status, createdAt]
+      properties:
+        id:
+          type: string
+          format: uuid
+        displayName:
+          type: string
+        capabilities:
+          type: array
+          items:
+            type: string
+        status:
+          type: string
+          enum: [PENDING, ACTIVE, SUSPENDED, REVOKED]
+        createdAt:
+          type: string
+          format: date-time
+    SecurityEventRequest:
+      type: object
+      required: [eventType, occurredAt, severity]
+      properties:
+        eventType:
+          type: string
+          pattern: '^[A-Z][A-Z0-9_]{1,79}$'
+        occurredAt:
+          type: string
+          format: date-time
+        severity:
+          type: string
+          enum: [INFO, WARN, HIGH, CRITICAL]
+        resourceReference:
+          type: string
+          maxLength: 200
+          pattern: '^[A-Za-z0-9._:/-]{1,200}
+    SecurityEvent:
+      type: object
+      required: [eventId, agentId, eventType, occurredAt, severity, receivedAt]
+      properties:
+        eventId:
+          type: string
+          format: uuid
+        agentId:
+          type: string
+          format: uuid
+        eventType:
+          type: string
+        occurredAt:
+          type: string
+          format: date-time
+        severity:
+          type: string
+        receivedAt:
+          type: string
+          format: date-time
+
+    SecurityEvent:
+      type: object
+      required: [eventId, agentId, eventType, occurredAt, severity, receivedAt]
+      properties:
+        eventId:
+          type: string
+          format: uuid
+        agentId:
+          type: string
+          format: uuid
+        eventType:
+          type: string
+        occurredAt:
+          type: string
+          format: date-time
+        severity:
+          type: string
+        receivedAt:
+          type: string
+          format: date-time
+
         publicKeyBase64:
           type: string
           description: Ed25519 public key in Base64-encoded X.509 SubjectPublicKeyInfo format.
@@ -230,14 +336,12 @@ components:
           type: string
     Agent:
       type: object
-      required: [id, displayName, operatorReference, capabilities, status, createdAt]
+      required: [id, displayName, capabilities, status, createdAt]
       properties:
         id:
           type: string
           format: uuid
         displayName:
-          type: string
-        operatorReference:
           type: string
         capabilities:
           type: array
@@ -265,6 +369,227 @@ components:
         resourceReference:
           type: string
           maxLength: 200
+          pattern: '^[A-Za-z0-9._:/-]{1,200}
+    SecurityEvent:
+      type: object
+      required: [eventId, agentId, eventType, occurredAt, severity, receivedAt]
+      properties:
+        eventId:
+          type: string
+          format: uuid
+        agentId:
+          type: string
+          format: uuid
+        eventType:
+          type: string
+        occurredAt:
+          type: string
+          format: date-time
+        severity:
+          type: string
+        receivedAt:
+          type: string
+          format: date-time
+
+    SecurityEvent:
+      type: object
+      required: [eventId, agentId, eventType, occurredAt, severity, receivedAt]
+      properties:
+        eventId:
+          type: string
+          format: uuid
+        agentId:
+          type: string
+          format: uuid
+        eventType:
+          type: string
+        occurredAt:
+          type: string
+          format: date-time
+        severity:
+          type: string
+        receivedAt:
+          type: string
+          format: date-time
+
+    RegistrationResponse:
+      type: object
+      required: [agentId, status, challenge, expiresAt, signingMessage]
+      properties:
+        agentId:
+          type: string
+          format: uuid
+        status:
+          type: string
+          enum: [PENDING]
+        challenge:
+          type: string
+        expiresAt:
+          type: string
+          format: date-time
+        signingMessage:
+          type: string
+    Agent:
+      type: object
+      required: [id, displayName, capabilities, status, createdAt]
+      properties:
+        id:
+          type: string
+          format: uuid
+        displayName:
+          type: string
+        capabilities:
+          type: array
+          items:
+            type: string
+        status:
+          type: string
+          enum: [PENDING, ACTIVE, SUSPENDED, REVOKED]
+        createdAt:
+          type: string
+          format: date-time
+    SecurityEventRequest:
+      type: object
+      required: [eventType, occurredAt, severity]
+      properties:
+        eventType:
+          type: string
+          pattern: '^[A-Z][A-Z0-9_]{1,79}$'
+        occurredAt:
+          type: string
+          format: date-time
+        severity:
+          type: string
+          enum: [INFO, WARN, HIGH, CRITICAL]
+        resourceReference:
+          type: string
+          maxLength: 200
+          pattern: '^[A-Za-z0-9._:/-]{1,200}
+    SecurityEvent:
+      type: object
+      required: [eventId, agentId, eventType, occurredAt, severity, receivedAt]
+      properties:
+        eventId:
+          type: string
+          format: uuid
+        agentId:
+          type: string
+          format: uuid
+        eventType:
+          type: string
+        occurredAt:
+          type: string
+          format: date-time
+        severity:
+          type: string
+        receivedAt:
+          type: string
+          format: date-time
+
+    SecurityEvent:
+      type: object
+      required: [eventId, agentId, eventType, occurredAt, severity, receivedAt]
+      properties:
+        eventId:
+          type: string
+          format: uuid
+        agentId:
+          type: string
+          format: uuid
+        eventType:
+          type: string
+        occurredAt:
+          type: string
+          format: date-time
+        severity:
+          type: string
+        receivedAt:
+          type: string
+          format: date-time
+
+        publicKeyBase64:
+          type: string
+          description: Ed25519 public key in Base64-encoded X.509 SubjectPublicKeyInfo format.
+        capabilities:
+          type: array
+          maxItems: 30
+          items:
+            type: string
+            maxLength: 80
+    RegistrationResponse:
+      type: object
+      required: [agentId, status, challenge, expiresAt, signingMessage]
+      properties:
+        agentId:
+          type: string
+          format: uuid
+        status:
+          type: string
+          enum: [PENDING]
+        challenge:
+          type: string
+        expiresAt:
+          type: string
+          format: date-time
+        signingMessage:
+          type: string
+    Agent:
+      type: object
+      required: [id, displayName, capabilities, status, createdAt]
+      properties:
+        id:
+          type: string
+          format: uuid
+        displayName:
+          type: string
+        capabilities:
+          type: array
+          items:
+            type: string
+        status:
+          type: string
+          enum: [PENDING, ACTIVE, SUSPENDED, REVOKED]
+        createdAt:
+          type: string
+          format: date-time
+    SecurityEventRequest:
+      type: object
+      required: [eventType, occurredAt, severity]
+      properties:
+        eventType:
+          type: string
+          pattern: '^[A-Z][A-Z0-9_]{1,79}$'
+        occurredAt:
+          type: string
+          format: date-time
+        severity:
+          type: string
+          enum: [INFO, WARN, HIGH, CRITICAL]
+        resourceReference:
+          type: string
+          maxLength: 200
+          pattern: '^[A-Za-z0-9._:/-]{1,200}
+    SecurityEvent:
+      type: object
+      required: [eventId, agentId, eventType, occurredAt, severity, receivedAt]
+      properties:
+        eventId:
+          type: string
+          format: uuid
+        agentId:
+          type: string
+          format: uuid
+        eventType:
+          type: string
+        occurredAt:
+          type: string
+          format: date-time
+        severity:
+          type: string
+        receivedAt:
+          type: string
+          format: date-time
+
     SecurityEvent:
       type: object
       required: [eventId, agentId, eventType, occurredAt, severity, receivedAt]
