@@ -15,6 +15,17 @@
   <img alt="Status: early preview" src="https://img.shields.io/badge/Status-early%20preview-orange.svg" />
 </p>
 
+
+## AgentShield dashboard — product vision
+
+<p align="center">
+  <img src="docs/assets/agentshield-dashboard.webp" alt="AICyberSentinel dashboard concept showing discovered AI agents, agent topology, health and risk states, monitoring and data flows" width="100%" />
+</p>
+
+<p align="center"><em>Conceptual interface. Agent names, health indicators, traffic values and topology are illustrative mock data, not live telemetry or a claim that every capability is implemented.</em></p>
+
+This visual illustrates the intended operator experience: discover and inventory AI agents, understand their interactions, assess risk signals, monitor activity and support accountable investigation. The actual implemented scope and delivery status remain defined by the milestones and project status below.
+
 ## Why AICyberSentinel?
 
 Cyberattacks are increasingly targeting the systems, identities and data that organizations depend on. AI agents add a new layer of exposure: they can call tools, access APIs, process sensitive information and interact with other agents—sometimes with permissions or behavior that are difficult to observe.
