@@ -26,7 +26,7 @@ To remove the local database volume as well, use docker compose down -v. This pe
 
 ## Run the API from source
 
-1. Start PostgreSQL: docker compose up -d postgres
+1. Set POSTGRES_PASSWORD to a strong local secret and start PostgreSQL: docker compose up -d postgres
 2. Set AICYSENTINEL_ADMIN_API_KEY to a high-entropy secret.
 3. Set SPRING_DATASOURCE_PASSWORD to the same POSTGRES_PASSWORD used by Compose.
 4. Start the API: mvn -f backend/pom.xml spring-boot:run
