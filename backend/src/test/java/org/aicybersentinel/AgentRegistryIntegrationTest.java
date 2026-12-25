@@ -150,7 +150,7 @@ class AgentRegistryIntegrationTest {
                 }
                 return http.postForEntity(
                         BASE + "/agents/" + registration.agentId() + "/verify",
-                        request, AgentResponse.class).getStatusCode();
+                        request, String.class).getStatusCode();
             };
 
             Future<org.springframework.http.HttpStatusCode> first = executor.submit(verifyCall);
