@@ -63,11 +63,16 @@ jobs:
 
           base_url = os.environ["AICYSENTINEL_BASE_URL"]
           headers = {"X-Admin-Key": os.environ["AICYSENTINEL_ADMIN_API_KEY"]}
+          from pathlib import Path
+
           agents = requests.get(f"{base_url}/api/v1/admin/agents", headers=headers, timeout=10).json()
           alerts = requests.get(f"{base_url}/api/v1/admin/agents/alerts", headers=headers, timeout=10).json()
+          agent_id = Path("sdk/python/examples/.local-demo/agent-id.txt").read_text().strip()
+          events = requests.get(f"{base_url}/api/v1/admin/agents/{agent_id}/events", headers=headers, timeout=10).json()
 
-          assert any(agent["displayName"] == "AICyberSentinel demo agent" and agent["status"] == "ACTIVE"
-                     for agent in agents), "The verified demo agent is missing from inventory"
+          assert any(agent["id"] == agent_id and agent["displayName"] == "AICyberSentinel demo agent"
+                     and agent["status"] == "ACTIVE" for agent in agents), "The verified demo agent is missing from inventory"
+          assert any(event["eventType"] == "TOOL_ACCESS_DENIED" for event in events), "Denied tool call was not recorded"
           rule_ids = {alert["ruleId"] for alert in alerts}
           assert "HIGH_SEVERITY_EVENT" in rule_ids, "High-severity rule alert was not generated"
           assert "SUSPICIOUS_AGENT_SIGNAL" in rule_ids, "Suspicious-agent rule alert was not generated"

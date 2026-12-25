@@ -39,6 +39,23 @@ The private key is generated locally, encrypted with a passphrase when saved, an
 
 Declared capabilities are descriptive metadata, not permissions. An administrator must explicitly grant submit:security-events through the protected admin API before this agent can submit events. See the [backend administration guide](../../backend/README.md).
 
+## Enforce tool permissions with AgentGateway
+
+Use the reference wrapper to request a signed authorization decision before invoking a local tool callable:
+
+    from aicybersentinel import AgentGateway
+
+    gateway = AgentGateway(client, agent_id, identity)
+    result = gateway.invoke(
+        "tools:inventory:read",
+        "tool:inventory",
+        lambda: "inventory result",
+    )
+
+The wrapper invokes the callable only when the server returns `ALLOW`. An administrator must first grant the capability to the agent; declared capabilities alone are not sufficient. A `DENY` decision raises `PermissionError` and the server records a `TOOL_ACCESS_DENIED` security event. The server checks administrator-granted capabilities, not the agent's self-declared capabilities.
+
+**Important limitation:** this is an SDK reference wrapper, not a network proxy or sandbox. An agent can bypass it if it can call tools directly. Production enforcement must be placed at the tool/API boundary and direct egress must be restricted.
+
 ## Submit a security event
 
     from datetime import datetime, timezone

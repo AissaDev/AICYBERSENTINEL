@@ -27,8 +27,9 @@ The script prompts for a passphrase and stores an encrypted Ed25519 private key 
 ## What to expect
 
 - The first run registers and verifies a demo agent.
-- The script explicitly grants only `submit:security-events`.
+- The script explicitly grants only `submit:security-events` and `tools:demo:read`.
 - It submits a synthetic `PROMPT_INJECTION_DETECTED` event with a harmless resource reference.
+- The script executes a harmless local read callable through `AgentGateway`, then proves an ungranted write callable is not invoked. The server records the denial as `TOOL_ACCESS_DENIED`.
 - The AgentShield console should show the agent and the resulting rule-based alerts.
 
 Later runs reuse the same local identity and submit another synthetic signal. The alert cooldown may suppress duplicate alerts for the same rule for five minutes.

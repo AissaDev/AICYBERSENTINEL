@@ -9,6 +9,8 @@
 - [ ] Concurrent proof submissions cannot consume the same challenge twice.
 - [ ] Event intake authenticates active identities.
 - [ ] Authorization and policy outcomes are explicit and tested.
+- [ ] Signed tool authorization returns ALLOW only for granted capabilities and records DENY decisions.
+- [ ] Python AgentGateway does not invoke a tool callable after a DENY decision.
 - [ ] Administrators can revoke all granted capabilities.
 - [ ] Audit events are recorded and queryable.
 - [ ] Data retention and deletion behavior is documented and tested.
@@ -17,8 +19,8 @@
 
 - [ ] Unit tests pass.
 - [ ] Integration tests pass against PostgreSQL.
-- [ ] Python SDK tests pass and verify the exact bytes signed for event submission.
-- [ ] Negative tests cover invalid signatures, replay, expiry, revoked identities, malformed data, null grants and oversized request bodies.
+- [ ] Python SDK tests pass and verify exact bytes signed for events and tool authorization.
+- [ ] Negative tests cover invalid signatures, replay, expiry, revoked identities, malformed data, null grants, denied tool calls and oversized request bodies.
 - [ ] Oversized event bodies are rejected before JSON parsing, including requests without Content-Length.
 - [ ] Unknown JSON properties are rejected so unmodeled content cannot enter the API contract.
 - [ ] Alert records are deleted before source events and cannot outlive their evidence retention.
