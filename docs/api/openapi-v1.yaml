@@ -134,6 +134,22 @@ paths:
           description: Up to 100 most recent security events
         '401':
           description: Invalid administrative credential
+  /api/v1/admin/agents/{agentId}/alerts:
+    get:
+      summary: Read rule-based security alerts for an agent
+      operationId: getAgentSecurityAlerts
+      parameters:
+        - $ref: '#/components/parameters/AgentId'
+        - name: X-Admin-Key
+          in: header
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Up to 100 most recent alerts with rule identifiers and event evidence references
+        '401':
+          description: Invalid administrative credential
   /api/v1/events:
     post:
       summary: Submit a signed security event
