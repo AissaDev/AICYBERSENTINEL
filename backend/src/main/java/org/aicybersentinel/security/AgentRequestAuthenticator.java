@@ -33,7 +33,7 @@ public class AgentRequestAuthenticator {
     private final long maxClockSkewSeconds;
 
     public AgentRequestAuthenticator(AgentRepository agents, RequestNonceRepository nonces,
-                                     @Value("\${aicybersentinel.request.max-clock-skew-seconds:300}")
+                                     @Value("${aicybersentinel.request.max-clock-skew-seconds:300}")
                                      long maxClockSkewSeconds) {
         if (maxClockSkewSeconds < 1 || maxClockSkewSeconds > 900) {
             throw new IllegalArgumentException("Request clock skew must be between 1 and 900 seconds");
