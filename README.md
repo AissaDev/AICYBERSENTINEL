@@ -15,23 +15,31 @@
   <img alt="Status: early preview" src="https://img.shields.io/badge/Status-early%20preview-orange.svg" />
 </p>
 
-## AgentShield dashboard — product vision
+## Why AICyberSentinel?
+
+Cyberattacks threaten the systems, identities and data that organizations depend on. AI agents add a new layer of exposure: they can call tools, access APIs, process sensitive information and interact with other agents—sometimes with permissions or behavior that are difficult to observe.
+
+AICyberSentinel aims to give organizations an open, interoperable security foundation to identify agents, verify their identities, constrain what they can do, observe security-relevant activity and investigate suspicious behavior. Our goal is to help businesses strengthen cyber resilience and protect sensitive information, including personal data.
+
+> **Our mission:** build practical, transparent and privacy-aware safeguards for an ecosystem where AI agents are becoming part of everyday business operations.
+
+## The product vision
 
 <p align="center">
-  <img src="https://raw.githubusercontent.com/AissaDev/AICYBERSENTINEL/main/docs/assets/agentshield-dashboard.svg" alt="AICyberSentinel AgentShield dashboard concept showing discovered AI agents, topology, health and risk states, and monitoring" width="100%" />
+  <img src="docs/assets/agentshield-dashboard.webp" alt="Illustrative AICyberSentinel AgentShield dashboard concept showing AI agent inventory, topology, health and risk indicators" width="100%" />
 </p>
 
 <p align="center"><em>Conceptual interface. Agent names, health indicators, traffic values and topology are illustrative mock data, not live telemetry or a claim that every capability is implemented.</em></p>
 
-This visual illustrates the intended operator experience: discover and inventory AI agents, understand their interactions, assess risk signals, monitor activity and support accountable investigation. The actual implemented scope and delivery status remain defined by the milestones and project status below.
+The intended operator experience is to discover and inventory AI agents, understand their interactions, assess security signals, monitor activity and support accountable investigation.
 
-## Why AICyberSentinel?
+## How the security workflow fits together
 
-Cyberattacks are increasingly targeting the systems, identities and data that organizations depend on. AI agents add a new layer of exposure: they can call tools, access APIs, process sensitive information and interact with other agents—sometimes with permissions or behavior that are difficult to observe.
+<p align="center">
+  <img src="docs/assets/aicybersentinel-ecosystem.svg" alt="AICyberSentinel workflow: agent registration, authorization, security monitoring and accountable response" width="100%" />
+</p>
 
-AICyberSentinel aims to give organizations an open, interoperable security foundation to identify agents, verify their identities, constrain what they can do, observe security-relevant activity and investigate suspicious behavior. The goal is to help businesses strengthen their cyber resilience and protect sensitive information, including personal data.
-
-> **Our mission:** build practical, transparent and privacy-aware safeguards for an ecosystem where AI agents are becoming part of everyday business operations.
+<p align="center"><em>Illustrative architecture and product direction. See the implementation scope for what is available today.</em></p>
 
 ## What we are building
 
@@ -40,23 +48,30 @@ AICyberSentinel aims to give organizations an open, interoperable security found
 | Agent identity | Know which agent is connecting and who operates it. |
 | Agent SDK | Integrate Python agents using local Ed25519 keys and signed security-event requests. |
 | Registration and lifecycle | Track enrollment, verification, suspension and revocation. |
-| Access control | Apply explicit, least-privilege permissions to protected operations; declared capabilities never grant access by themselves. |
+| Access control | Apply explicit, least-privilege permissions; declared capabilities never grant access by themselves. |
 | Security monitoring | Collect structured security signals without collecting full prompts by default. |
-| Threat detection | Apply explainable baseline rules and highlight suspicious patterns with evidence and uncertainty—not unsupported claims of intent. |
+| Threat detection | Apply explainable baseline rules and highlight suspicious patterns with evidence and uncertainty. |
 | Audit and response | Help teams investigate events and make accountable response decisions. |
 | Privacy by design | Minimize data, control retention and keep sensitive content out of the registry. |
 
-## First milestone: v0.1.0
+## First milestone: v0.1.0 preview
 
-The first public preview is intentionally focused. It will target a self-hostable agent registry, cryptographic proof of key possession, a structured security-event intake API, a testable policy baseline, explainable detection alerts, a Python agent SDK, audit records, PostgreSQL persistence and automated tests.
+The first public preview focuses on a self-hostable agent registry, cryptographic proof of key possession, structured security-event intake, a least-privilege policy baseline, explainable detection alerts, a Python agent SDK, audit records, PostgreSQL persistence and automated tests.
 
-See the [Python SDK](sdk/python/README.md), [detection rules](docs/detection/RULES.md), [v0.1.0 scope](docs/product/V0.1-SCOPE.md), [implementation architecture](docs/architecture/DECISIONS-V0.1.md), [release checklist](docs/release/RELEASE-CHECKLIST.md) and [backend quick start](backend/README.md).
+- [Python SDK](sdk/python/README.md)
+- [Detection rules](docs/detection/RULES.md)
+- [v0.1.0 product scope](docs/product/V0.1-SCOPE.md)
+- [Implementation architecture](docs/architecture/DECISIONS-V0.1.md)
+- [Release readiness checklist](docs/release/RELEASE-CHECKLIST.md)
+- [Backend quick start](backend/README.md)
 
 ## Privacy and GDPR
 
-Privacy is an engineering requirement, not a marketing badge. The baseline avoids collecting prompts and model conversations by default, keeps private keys with the agent operator, minimizes event data and calls for configurable retention. The organization deploying the platform remains responsible for its GDPR obligations, including lawful basis, transparency, retention, data-subject rights and any required impact assessment. AICyberSentinel does not certify GDPR compliance.
+Privacy is an engineering requirement, not a marketing badge. The baseline avoids collecting prompts and model conversations by default, keeps private keys with the agent operator, minimizes event data and supports configurable retention.
 
-Read our [data protection baseline](docs/privacy/DATA-PROTECTION.md).
+The organization deploying the platform remains responsible for its GDPR obligations, including lawful basis, transparency, retention, data-subject rights and any required impact assessment. AICyberSentinel does not certify GDPR compliance.
+
+Read the [data protection baseline](docs/privacy/DATA-PROTECTION.md).
 
 ## Security principles
 
@@ -67,11 +82,13 @@ Read our [data protection baseline](docs/privacy/DATA-PROTECTION.md).
 - **Human accountability:** high-impact containment decisions require explicit policy and appropriate oversight.
 - **Open review:** security assumptions, limitations and design decisions should be visible.
 
-## Project status
+## Project status and limitations
 
 AICyberSentinel is an early-stage, experimental open-source initiative. It is not yet a production-ready security product, a recognized international standard, a global registration authority or a certification scheme. No system can guarantee detection or prevention of every cyberattack. Do not rely on early prototypes as the only protection for production systems.
 
-## Contributing
+The current preview does not inspect all tool traffic, monitor activity that bypasses integrations, automatically block arbitrary production actions, or certify GDPR compliance. See the [v0.1.0 scope](docs/product/V0.1-SCOPE.md).
+
+## Contributing and security reports
 
 We welcome security reviews, threat-model feedback, protocol proposals, documentation improvements and implementation contributions. Please read [CONTRIBUTING.md](CONTRIBUTING.md) and [SECURITY.md](SECURITY.md) before contributing or reporting a vulnerability. Never publish secrets, private keys, customer data or exploitable vulnerability details in public issues.
 
@@ -95,21 +112,3 @@ These licenses do not grant rights to the project name, logo or trademarks.
 ---
 
 <p align="center"><strong>Open source. Global collaboration. A safer AI ecosystem.</strong></p>
-
-## Agent security dashboard — product vision
-
-<p align="center">
-  <img src="docs/assets/aicybersentinel-agent-topology.webp" alt="AICyberSentinel dashboard concept showing discovered AI agents, agent topology, health and risk states, monitoring and data flows" width="100%" />
-</p>
-
-<p align="center"><em>Conceptual interface illustrating the intended monitoring experience. Agent names, health indicators, traffic values and topology shown here are illustrative mock data, not live telemetry or implemented product functionality.</em></p>
-
-This visual expresses the product direction: discover and inventory AI agents, understand their interactions, assess risk signals, monitor activity and support accountable investigation. The actual capabilities and delivery status remain defined by the milestones and project status documented in this repository.
-
-## Project vision
-
-<p align="center">
-  <img src="docs/assets/aicybersentinel-ecosystem.svg" alt="AICyberSentinel ecosystem: agent registration, authorization, security monitoring and accountable response" width="100%" />
-</p>
-
-<p align="center"><em>Illustrative project vision; implementation status and limitations are documented above.</em></p>

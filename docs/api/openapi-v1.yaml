@@ -165,6 +165,8 @@ paths:
                   $ref: '#/components/schemas/SecurityEvent'
         '401':
           description: Invalid administrative credential
+        '404':
+          description: Agent not found
         '503':
           description: Administrative API is not configured
   /api/v1/admin/agents/{agentId}/alerts:
@@ -176,7 +178,7 @@ paths:
         - $ref: '#/components/parameters/AdminKey'
       responses:
         '200':
-          description: Up to 100 most recent alerts with rule identifiers and event evidence references
+          description: Up to 100 most recent alerts with rule identifiers and evidence references
           content:
             application/json:
               schema:
@@ -237,6 +239,8 @@ paths:
           description: Invalid event
         '401':
           description: Authentication failed, agent inactive or replay detected
+        '403':
+          description: Agent has not been granted submit:security-events
         '413':
           description: Payload exceeds 16 KiB
 components:
@@ -263,6 +267,7 @@ components:
       properties:
         displayName:
           type: string
+          minLength: 1
           maxLength: 120
           description: Public display name. Must not contain personal data, prompts or secrets.
         operatorReference:
@@ -317,7 +322,7 @@ components:
             type: string
             minLength: 2
             maxLength: 80
-            pattern: "^[a-z][a-z0-9._:-]{1,79}$"
+            pattern: '^[a-z][a-z0-9._:-]{1,79}$'
     AgentCapabilities:
       type: object
       required: [agentId, grantedCapabilities]
@@ -367,141 +372,7 @@ components:
           format: date-time
     SecurityEventRequest:
       type: object
-      required: [eventType, occurredAt, severity]
-      properties:
-        eventType:
-          type: string
-          minLength: 2
-          maxLength: 80
-          pattern: '^[A-Z][A-Z0-9_]{1,79}$'
-        occurredAt:
-          type: string
-          format: date-time
-        severity:
-          type: string
-          enum: [INFO, WARN, HIGH, CRITICAL]
-        resourceReference:
-          type: string
-          minLength: 1
-          maxLength: 200
-          pattern: '^[A-Za-z0-9._:/-]{1,200}$'
-          description: Optional opaque resource identifier; never include personal data or secrets.
-    SecurityEvent:
-      type: object
-      required: [eventId, agentId, eventType, occurredAt, severity, receivedAt]
-      properties:
-        eventId:
-          type: string
-          format: uuid
-        agentId:
-          type: string
-          format: uuid
-        eventType:
-          type: string
-        occurredAt:
-          type: string
-          format: date-time
-        severity:
-          type: string
-          enum: [INFO, WARN, HIGH, CRITICAL]
-        receivedAt:
-          type: string
-          format: date-time
-    AuditEvent:
-      type: object
-      required: [id, agentId, action, actorType, occurredAt]
-      properties:
-        id:
-          type: string
-          format: uuid
-        agentId:
-          type: string
-          format: uuid
-        action:
-          type: string
-        actorType:
-          type: string
-        occurredAt:
-          type: string
-          format: date-time
-    SecurityAlert:
-      type: object
-      required: [id, agentId, ruleId, severity, title, description, evidenceEventId, status, createdAt]
-      properties:
-        id:
-          type: string
-          format: uuid
-        agentId:
-          type: string
-          format: uuid
-        ruleId:
-          type: string
-        severity:
-          type: string
-          enum: [HIGH, CRITICAL]
-        title:
-          type: string
-        description:
-          type: string
-        evidenceEventId:
-          type: string
-          format: uuid
-        status:
-          type: string
-          enum: [OPEN]
-        createdAt:
-          type: string
-          format: date-time
-
-    AgentCapabilities:
-      type: object
-      required: [agentId, grantedCapabilities]
-      properties:
-        agentId:
-          type: string
-          format: uuid
-        grantedCapabilities:
-          type: array
-          items:
-            type: string
-    RegistrationResponse:
-      type: object
-      required: [agentId, status, challenge, expiresAt, signingMessage]
-      properties:
-        agentId:
-          type: string
-          format: uuid
-        status:
-          type: string
-          enum: [PENDING]
-        challenge:
-          type: string
-        expiresAt:
-          type: string
-          format: date-time
-        signingMessage:
-          type: string
-    Agent:
-      type: object
-      required: [id, displayName, capabilities, status, createdAt]
-      properties:
-        id:
-          type: string
-          format: uuid
-        displayName:
-          type: string
-        capabilities:
-          type: array
-          items:
-            type: string
-        status:
-          type: string
-          enum: [PENDING, ACTIVE, SUSPENDED, REVOKED]
-        createdAt:
-          type: string
-          format: date-time
-    SecurityEventRequest:
-      type: object
+      additionalProperties: false
       required: [eventType, occurredAt, severity]
       properties:
         eventType:
