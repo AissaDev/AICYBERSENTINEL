@@ -12,7 +12,6 @@ paths:
       operationId: listRecentAgents
       security:
         - AdminKey: []
-      parameters:
       responses:
         '200':
           description: Recent agent inventory, newest first
@@ -32,7 +31,6 @@ paths:
       operationId: listRecentSecurityAlerts
       security:
         - AdminKey: []
-      parameters:
       responses:
         '200':
           description: Recent alert overview, newest first
