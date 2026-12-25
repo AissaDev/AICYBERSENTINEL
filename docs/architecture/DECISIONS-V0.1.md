@@ -11,6 +11,7 @@
 - Docker Compose for local development
 - JUnit 5 and Testcontainers for integration tests
 - OpenAPI 3 for the HTTP contract
+- Python 3.10+ SDK using cryptography and requests
 
 This is a pragmatic reference implementation choice, not a mandatory protocol requirement.
 
