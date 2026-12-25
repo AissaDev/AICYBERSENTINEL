@@ -56,7 +56,7 @@ The intended operator experience is to discover and inventory AI agents, underst
 | Agent identity | Know which agent is connecting and who operates it. |
 | Agent SDK | Integrate Python agents using local Ed25519 keys, signed policy checks and security-event requests. |
 | Registration and lifecycle | Track enrollment, verification, suspension and revocation. |
-| Access control | Signed authorization decisions and the reference SDK gateway wrapper prevent ungranted tool callables from running when routed through the wrapper. |
+| Access control | Signed agent requests receive explicit authorization decisions; the reference SDK gateway wrapper blocks ungranted tool callables only when the agent routes calls through that wrapper. |
 | Security monitoring | Collect structured security signals without collecting full prompts by default. |
 | Threat detection | Apply explainable baseline rules and highlight suspicious patterns with evidence and uncertainty. |
 | Audit and response | Help teams investigate events and make accountable response decisions. |
@@ -64,7 +64,7 @@ The intended operator experience is to discover and inventory AI agents, underst
 
 ## First milestone: v0.1.0 preview
 
-The first public preview includes a self-hostable agent registry, cryptographic proof of key possession, signed tool-authorization decisions, a reference Python gateway wrapper, structured security-event intake, explainable detection alerts, audit records, PostgreSQL persistence, automated tests and a minimal read-only AgentShield operator console.
+The first public preview includes a self-hostable agent registry, cryptographic proof of key possession, signed tool-authorization requests with explicit ALLOW/DENY decisions, a reference Python gateway wrapper, structured security-event intake, explainable detection alerts, audit records, PostgreSQL persistence, automated tests and a minimal read-only AgentShield operator console.
 
 - [Python SDK](sdk/python/README.md)
 - [Run the end-to-end demo](sdk/python/examples/README.md)
