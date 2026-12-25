@@ -175,7 +175,7 @@ class AgentRegistryIntegrationTest {
         headers.set("X-Admin-Key", "test-admin-key");
         headers.setContentType(MediaType.APPLICATION_JSON);
         HttpEntity<String> request = new HttpEntity<>(
-                "{\\"grantedCapabilities\\":[\\"submit:security-events\\"]}", headers);
+                "{\"grantedCapabilities\":[\"submit:security-events\"]}", headers);
         ResponseEntity<String> response = http.exchange(
                 BASE + "/admin/agents/" + agentId + "/capabilities",
                 HttpMethod.PATCH, request, String.class);
