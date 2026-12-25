@@ -21,7 +21,7 @@
 - [ ] Oversized event bodies are rejected before JSON parsing, including requests without Content-Length.
 - [ ] Unknown JSON properties are rejected so unmodeled content cannot enter the API contract.
 - [ ] Alert records are deleted before source events and cannot outlive their evidence retention.
-- [ ] CodeQL, dependency review and Trivy checks run on the release candidate.
+- [ ] CodeQL and Trivy checks run on the release candidate; Dependabot is enabled for dependency updates.
 - [ ] No unresolved critical/high findings remain, or each accepted exception has a documented rationale, owner and review date.
 - [ ] No secrets or personal/customer data are committed.
 - [ ] Threat model and privacy/data map are reviewed.
