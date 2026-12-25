@@ -11,7 +11,7 @@ AICyberSentinel should help organizations protect systems without becoming an un
 | Category | v0.1 purpose | Default handling |
 |---|---|---|
 | Agent identifier | Link events to a registered agent | Store a random stable identifier |
-| Operator reference | Internal link to the accountable organization or service owner | Store an opaque non-personal reference; never expose it in public agent metadata |
+| Operator reference | Internal link declared by the deploying operator | Store an opaque self-declared non-personal reference; it is not independently verified identity evidence and is never exposed in public agent metadata |
 | Public key | Verify proof of possession and authenticate events | Store public key only; private keys remain with the operator |
 | Declared capabilities | Support policy decisions | Store only declared capability identifiers |
 | Challenge nonce and expiry | Verify key possession | Short-lived, single-use; do not retain longer than needed |
