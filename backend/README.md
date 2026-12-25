@@ -70,7 +70,7 @@ The signature covers this exact UTF-8 canonical message, with one LF newline bet
     /api/v1/events
     {sha256HexOfExactRawUtf8RequestBody}
 
-The body is the exact JSON byte sequence sent on the wire. Rule-based detection evaluates high-severity reports, selected suspicious event types, and repeated access denials. Alerts are investigative signals, not proof of malicious intent. The server rejects stale timestamps, repeated nonces, invalid signatures, non-active identities, and payloads larger than 16 KiB. Keep event data minimal; prompts and model outputs are not part of the v0.1 event schema.
+The body is the exact JSON byte sequence sent on the wire. Rule-based detection evaluates high-severity reports, selected suspicious event types, and repeated access denials. Alerts are investigative signals, not proof of malicious intent. See the [v0.1 detection rules](../docs/detection/RULES.md) for thresholds and limitations. The server rejects stale timestamps, repeated nonces, invalid signatures, non-active identities, and payloads larger than 16 KiB. Keep event data minimal; prompts and model outputs are not part of the v0.1 event schema.
 
 ## Tests
 
