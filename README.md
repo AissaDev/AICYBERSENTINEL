@@ -53,7 +53,7 @@ The intended operator experience is to discover and inventory AI agents, underst
 
 | Capability | Purpose |
 |---|---|
-| Agent identity | Know which agent is connecting and who operates it. |
+| Agent identity | Know which agent key is connecting and the opaque operator reference it declares; this preview does not independently verify legal operator identity. |
 | Agent SDK | Integrate Python agents using local Ed25519 keys, signed policy checks and security-event requests. |
 | Registration and lifecycle | Track enrollment, verification, suspension and revocation. |
 | Access control | Signed agent requests receive explicit authorization decisions; the reference SDK gateway wrapper blocks ungranted tool callables only when the agent routes calls through that wrapper. |
