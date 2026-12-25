@@ -16,7 +16,7 @@ For development and tests:
 ## Register an agent
 
     from getpass import getpass
-from aicybersentinel import AgentClient, AgentIdentity
+    from aicybersentinel import AgentClient, AgentIdentity
 
     client = AgentClient("http://localhost:8080")
     identity = AgentIdentity.generate()
