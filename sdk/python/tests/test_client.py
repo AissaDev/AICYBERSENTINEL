@@ -110,3 +110,13 @@ def test_naive_datetime_is_rejected():
             datetime(2026, 12, 25, 10, 0, 0),
             "HIGH",
         )
+
+def test_encrypted_private_key_round_trip(tmp_path):
+    identity = AgentIdentity.generate()
+    path = tmp_path / "agent.pem"
+    password = b"test-only-password"
+
+    identity.save_pem(path, password=password)
+    restored = AgentIdentity.load_pem(path, password=password)
+
+    assert restored.public_key_base64 == identity.public_key_base64
