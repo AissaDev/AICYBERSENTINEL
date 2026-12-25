@@ -148,6 +148,12 @@ paths:
       responses:
         '200':
           description: Up to 100 most recent alerts with rule identifiers and event evidence references
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/SecurityAlert'
         '401':
           description: Invalid administrative credential
   /api/v1/events:
@@ -262,6 +268,34 @@ components:
         status:
           type: string
           enum: [PENDING, ACTIVE, SUSPENDED, REVOKED]
+        createdAt:
+          type: string
+          format: date-time
+    SecurityAlert:
+      type: object
+      required: [id, agentId, ruleId, severity, title, description, evidenceEventId, status, createdAt]
+      properties:
+        id:
+          type: string
+          format: uuid
+        agentId:
+          type: string
+          format: uuid
+        ruleId:
+          type: string
+        severity:
+          type: string
+          enum: [HIGH, CRITICAL]
+        title:
+          type: string
+        description:
+          type: string
+        evidenceEventId:
+          type: string
+          format: uuid
+        status:
+          type: string
+          enum: [OPEN]
         createdAt:
           type: string
           format: date-time
