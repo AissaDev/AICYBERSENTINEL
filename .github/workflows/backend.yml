@@ -12,6 +12,7 @@ on:
     branches: [main]
     paths:
       - "backend/**"
+      - "sdk/python/**"
       - "docker-compose.yml"
       - ".github/workflows/backend.yml"
   workflow_dispatch:
