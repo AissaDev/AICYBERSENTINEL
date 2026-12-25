@@ -64,6 +64,7 @@ The first public preview focuses on a self-hostable agent registry, cryptographi
 - [Implementation architecture](docs/architecture/DECISIONS-V0.1.md)
 - [Release readiness checklist](docs/release/RELEASE-CHECKLIST.md)
 - [Backend quick start](backend/README.md)
+- [Deployment security baseline](docs/operations/DEPLOYMENT-SECURITY.md)
 
 ## Privacy and GDPR
 
