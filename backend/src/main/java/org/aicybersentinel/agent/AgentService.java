@@ -144,6 +144,15 @@ public class AgentService {
     }
 
     @Transactional(readOnly = true)
+    public boolean hasGrantedCapability(String agentId, String capability) {
+        Agent agent = findAgent(agentId);
+        if (agent.getStatus() != AgentStatus.ACTIVE) {
+            throw new ApiException(HttpStatus.UNAUTHORIZED, "Agent is not active");
+        }
+        return hasGrantedCapability(agent, capability);
+    }
+
+    @Transactional(readOnly = true)
     public boolean hasGrantedCapability(Agent agent, String capability) {
         try {
             List<String> granted = objectMapper.readValue(agent.getGrantedCapabilitiesJson(),
