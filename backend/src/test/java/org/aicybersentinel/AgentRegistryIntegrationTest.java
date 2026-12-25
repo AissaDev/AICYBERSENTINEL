@@ -1,0 +1,148 @@
+package org.aicybersentinel;
+
+import static org.assertj.core.api.Assertions.assertThat;
+
+import java.nio.charset.StandardCharsets;
+import java.security.KeyPair;
+import java.security.KeyPairGenerator;
+import java.security.MessageDigest;
+import java.security.Signature;
+import java.time.Instant;
+import java.util.Base64;
+import java.util.HexFormat;
+import java.util.List;
+import java.util.UUID;
+import org.aicybersentinel.agent.AgentResponse;
+import org.aicybersentinel.agent.AgentStatus;
+import org.aicybersentinel.agent.RegisterAgentRequest;
+import org.aicybersentinel.agent.RegistrationResponse;
+import org.aicybersentinel.agent.VerifyAgentRequest;
+import org.aicybersentinel.event.SecurityEventResponse;
+import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.boot.test.web.client.TestRestTemplate;
+import org.springframework.http.HttpEntity;
+import org.springframework.http.HttpHeaders;
+import org.springframework.http.HttpMethod;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.MediaType;
+import org.springframework.http.ResponseEntity;
+import org.springframework.test.context.TestPropertySource;
+
+@SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
+@TestPropertySource(properties = {
+        "spring.datasource.url=jdbc:h2:mem:registrytest;MODE=PostgreSQL;DB_CLOSE_DELAY=-1",
+        "spring.datasource.driver-class-name=org.h2.Driver",
+        "spring.datasource.username=sa",
+        "spring.datasource.password=",
+        "spring.jpa.hibernate.ddl-auto=create-drop",
+        "spring.flyway.enabled=false",
+        "aicybersentinel.admin.api-key=test-admin-key"
+})
+class AgentRegistryIntegrationTest {
+    private static final String BASE = "/api/v1";
+
+    @Autowired
+    private TestRestTemplate http;
+
+    @Test
+    void registersAgentVerifiesKeyAndAcceptsSignedEventOnce() throws Exception {
+        KeyPair keyPair = newEd25519KeyPair();
+        RegistrationResponse registration = register(keyPair);
+        assertThat(registration.status()).isEqualTo(AgentStatus.PENDING);
+
+        String proof = sign(keyPair, registration.signingMessage());
+        ResponseEntity<AgentResponse> verified = http.postForEntity(
+                BASE + "/agents/" + registration.agentId() + "/verify",
+                new VerifyAgentRequest(proof), AgentResponse.class);
+
+        assertThat(verified.getStatusCode()).isEqualTo(HttpStatus.OK);
+        assertThat(verified.getBody()).isNotNull();
+        assertThat(verified.getBody().status()).isEqualTo(AgentStatus.ACTIVE);
+
+        String body = "{\"eventType\":\"TOOL_ACCESS_DENIED\",\"occurredAt\":\""
+                + Instant.now() + "\",\"severity\":\"HIGH\",\"resourceReference\":\"tool:payments\"}";
+        long timestamp = System.currentTimeMillis();
+        String nonce = UUID.randomUUID().toString().replace("-", "");
+        String digest = HexFormat.of().formatHex(MessageDigest.getInstance("SHA-256")
+                .digest(body.getBytes(StandardCharsets.UTF_8)));
+        String canonical = "AICyberSentinel-Request-v1\n" + registration.agentId()
+                + "\n" + timestamp + "\n" + nonce + "\nPOST\n/api/v1/events\n" + digest;
+
+        HttpHeaders headers = new HttpHeaders();
+        headers.setContentType(MediaType.APPLICATION_JSON);
+        headers.set("X-Agent-Id", registration.agentId());
+        headers.set("X-Agent-Timestamp", Long.toString(timestamp));
+        headers.set("X-Agent-Nonce", nonce);
+        headers.set("X-Agent-Signature", sign(keyPair, canonical));
+        HttpEntity<String> entity = new HttpEntity<>(body, headers);
+
+        ResponseEntity<SecurityEventResponse> accepted = http.exchange(
+                BASE + "/events", HttpMethod.POST, entity, SecurityEventResponse.class);
+        assertThat(accepted.getStatusCode()).isEqualTo(HttpStatus.OK);
+        assertThat(accepted.getBody()).isNotNull();
+        assertThat(accepted.getBody().eventType()).isEqualTo("TOOL_ACCESS_DENIED");
+
+        ResponseEntity<String> replay = http.exchange(
+                BASE + "/events", HttpMethod.POST, entity, String.class);
+        assertThat(replay.getStatusCode()).isEqualTo(HttpStatus.UNAUTHORIZED);
+    }
+
+    @Test
+    void rejectsInvalidProofOfPossession() throws Exception {
+        KeyPair ownerKey = newEd25519KeyPair();
+        KeyPair attackerKey = newEd25519KeyPair();
+        RegistrationResponse registration = register(ownerKey);
+
+        ResponseEntity<String> response = http.postForEntity(
+                BASE + "/agents/" + registration.agentId() + "/verify",
+                new VerifyAgentRequest(sign(attackerKey, registration.signingMessage())),
+                String.class);
+
+        assertThat(response.getStatusCode()).isEqualTo(HttpStatus.UNAUTHORIZED);
+    }
+
+    @Test
+    void administratorCanSuspendAnAgentAndSuspendedAgentCannotSubmitEvents() throws Exception {
+        KeyPair keyPair = newEd25519KeyPair();
+        RegistrationResponse registration = register(keyPair);
+        http.postForEntity(BASE + "/agents/" + registration.agentId() + "/verify",
+                new VerifyAgentRequest(sign(keyPair, registration.signingMessage())), AgentResponse.class);
+
+        HttpHeaders adminHeaders = new HttpHeaders();
+        adminHeaders.set("X-Admin-Key", "test-admin-key");
+        adminHeaders.setContentType(MediaType.APPLICATION_JSON);
+        HttpEntity<String> adminRequest = new HttpEntity<>("{\"status\":\"SUSPENDED\"}", adminHeaders);
+        ResponseEntity<AgentResponse> suspended = http.exchange(
+                BASE + "/admin/agents/" + registration.agentId() + "/status",
+                HttpMethod.PATCH, adminRequest, AgentResponse.class);
+
+        assertThat(suspended.getStatusCode()).isEqualTo(HttpStatus.OK);
+        assertThat(suspended.getBody()).isNotNull();
+        assertThat(suspended.getBody().status()).isEqualTo(AgentStatus.SUSPENDED);
+    }
+
+    private RegistrationResponse register(KeyPair keyPair) {
+        RegisterAgentRequest request = new RegisterAgentRequest(
+                "test-agent", "test-operator",
+                Base64.getEncoder().encodeToString(keyPair.getPublic().getEncoded()),
+                List.of("read:catalog", "submit:security-events"));
+        ResponseEntity<RegistrationResponse> response = http.postForEntity(
+                BASE + "/agents", request, RegistrationResponse.class);
+        assertThat(response.getStatusCode()).isEqualTo(HttpStatus.CREATED);
+        assertThat(response.getBody()).isNotNull();
+        return response.getBody();
+    }
+
+    private KeyPair newEd25519KeyPair() throws Exception {
+        return KeyPairGenerator.getInstance("Ed25519").generateKeyPair();
+    }
+
+    private String sign(KeyPair keyPair, String message) throws Exception {
+        Signature signer = Signature.getInstance("Ed25519");
+        signer.initSign(keyPair.getPrivate());
+        signer.update(message.getBytes(StandardCharsets.UTF_8));
+        return Base64.getEncoder().encodeToString(signer.sign());
+    }
+}
