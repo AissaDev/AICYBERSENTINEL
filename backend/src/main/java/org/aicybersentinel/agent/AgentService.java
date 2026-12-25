@@ -13,6 +13,7 @@ import java.time.Instant;
 import java.util.Base64;
 import java.util.List;
 import java.util.UUID;
+import org.aicybersentinel.audit.AuditService;
 import org.aicybersentinel.common.ApiException;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpStatus;
@@ -25,16 +26,17 @@ public class AgentService {
     private final AgentRepository agents;
     private final AgentChallengeRepository challenges;
     private final ObjectMapper objectMapper;
+    private final AuditService auditService;
     private final SecureRandom secureRandom = new SecureRandom();
     private final long challengeTtlSeconds;
 
-    public AgentService(AgentRepository agents,
-                        AgentChallengeRepository challenges,
-                        ObjectMapper objectMapper,
+    public AgentService(AgentRepository agents, AgentChallengeRepository challenges,
+                        ObjectMapper objectMapper, AuditService auditService,
                         @Value("${aicybersentinel.challenge.ttl-seconds:300}") long challengeTtlSeconds) {
         this.agents = agents;
         this.challenges = challenges;
         this.objectMapper = objectMapper;
+        this.auditService = auditService;
         this.challengeTtlSeconds = challengeTtlSeconds;
     }
 
@@ -47,14 +49,13 @@ public class AgentService {
         byte[] nonceBytes = new byte[32];
         secureRandom.nextBytes(nonceBytes);
         String nonce = Base64.getUrlEncoder().withoutPadding().encodeToString(nonceBytes);
-
         Agent agent = new Agent(id, request.displayName(), request.operatorReference(),
                 request.publicKeyBase64(), writeCapabilities(request.capabilities()), now);
         agents.save(agent);
         challenges.save(new AgentChallenge(UUID.randomUUID().toString(), id, nonce, expiresAt));
-
-        String signingMessage = signingMessage(id, nonce, expiresAt);
-        return new RegistrationResponse(id, agent.getStatus(), nonce, expiresAt, signingMessage);
+        auditService.record(id, "AGENT_REGISTERED", "OPERATOR");
+        return new RegistrationResponse(id, agent.getStatus(), nonce, expiresAt,
+                signingMessage(id, nonce, expiresAt));
     }
 
     @Transactional
@@ -65,19 +66,16 @@ public class AgentService {
         }
         AgentChallenge challenge = challenges.findTopByAgentIdAndConsumedFalseOrderByExpiresAtDesc(agentId)
                 .orElseThrow(() -> new ApiException(HttpStatus.CONFLICT, "No active challenge"));
-        Instant now = Instant.now();
-        if (!challenge.getExpiresAt().isAfter(now)) {
+        if (!challenge.getExpiresAt().isAfter(Instant.now())) {
             throw new ApiException(HttpStatus.GONE, "Challenge expired");
         }
-
         try {
             PublicKey publicKey = decodePublicKey(agent.getPublicKeyBase64());
             Signature verifier = Signature.getInstance("Ed25519");
             verifier.initVerify(publicKey);
             verifier.update(signingMessage(agentId, challenge.getNonce(), challenge.getExpiresAt())
                     .getBytes(StandardCharsets.UTF_8));
-            byte[] signatureBytes = Base64.getDecoder().decode(request.signatureBase64());
-            if (!verifier.verify(signatureBytes)) {
+            if (!verifier.verify(Base64.getDecoder().decode(request.signatureBase64()))) {
                 throw new ApiException(HttpStatus.UNAUTHORIZED, "Invalid proof of possession");
             }
         } catch (ApiException exception) {
@@ -85,9 +83,9 @@ public class AgentService {
         } catch (Exception exception) {
             throw new ApiException(HttpStatus.BAD_REQUEST, "Invalid proof of possession");
         }
-
         challenge.consume();
         agent.activate();
+        auditService.record(agentId, "AGENT_VERIFIED", "AGENT_KEY");
         return toResponse(agent);
     }
 
@@ -106,6 +104,7 @@ public class AgentService {
             throw new ApiException(HttpStatus.CONFLICT, "Revoked identities cannot be reactivated");
         }
         agent.setStatus(status);
+        auditService.record(agentId, status == AgentStatus.REVOKED ? "AGENT_REVOKED" : "AGENT_SUSPENDED", "ADMIN");
         return toResponse(agent);
     }
 
@@ -125,10 +124,9 @@ public class AgentService {
 
     private AgentResponse toResponse(Agent agent) {
         try {
-            List<String> capabilities = objectMapper.readValue(agent.getCapabilitiesJson(),
-                    new TypeReference<>() { });
-            return new AgentResponse(agent.getId(), agent.getDisplayName(),
-                    agent.getOperatorReference(), capabilities, agent.getStatus(), agent.getCreatedAt());
+            List<String> capabilities = objectMapper.readValue(agent.getCapabilitiesJson(), new TypeReference<>() { });
+            return new AgentResponse(agent.getId(), agent.getDisplayName(), agent.getOperatorReference(),
+                    capabilities, agent.getStatus(), agent.getCreatedAt());
         } catch (Exception exception) {
             throw new IllegalStateException("Stored agent capabilities are invalid", exception);
         }
@@ -151,8 +149,8 @@ public class AgentService {
     }
 
     private PublicKey decodePublicKey(String publicKeyBase64) throws Exception {
-        byte[] encoded = Base64.getDecoder().decode(publicKeyBase64);
-        return KeyFactory.getInstance("Ed25519").generatePublic(new X509EncodedKeySpec(encoded));
+        return KeyFactory.getInstance("Ed25519")
+                .generatePublic(new X509EncodedKeySpec(Base64.getDecoder().decode(publicKeyBase64)));
     }
 
     private String signingMessage(String agentId, String nonce, Instant expiresAt) {
