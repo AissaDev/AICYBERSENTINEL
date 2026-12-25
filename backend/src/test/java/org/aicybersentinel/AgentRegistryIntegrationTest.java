@@ -138,14 +138,14 @@ class AgentRegistryIntegrationTest {
         assertThat(audit.getStatusCode()).isEqualTo(HttpStatus.OK);
         assertThat(audit.getBody()).contains("AGENT_REGISTERED", "AGENT_VERIFIED", "AGENT_SUSPENDED");
 
-        String body = "{\\"eventType\\":\\"TOOL_ACCESS_DENIED\\",\\"occurredAt\\":\\""
-                + Instant.now() + "\\",\\"severity\\":\\"HIGH\\"}";
+        String body = "{\"eventType\":\"TOOL_ACCESS_DENIED\",\"occurredAt\":\""
+                + Instant.now() + "\",\"severity\":\"HIGH\"}";
         long timestamp = System.currentTimeMillis();
         String nonce = UUID.randomUUID().toString().replace("-", "");
         String digest = HexFormat.of().formatHex(MessageDigest.getInstance("SHA-256")
                 .digest(body.getBytes(StandardCharsets.UTF_8)));
-        String canonical = "AICyberSentinel-Request-v1\\n" + registration.agentId()
-                + "\\n" + timestamp + "\\n" + nonce + "\\nPOST\\n/api/v1/events\\n" + digest;
+        String canonical = "AICyberSentinel-Request-v1\n" + registration.agentId()
+                + "\n" + timestamp + "\n" + nonce + "\nPOST\n/api/v1/events\n" + digest;
         HttpHeaders eventHeaders = new HttpHeaders();
         eventHeaders.setContentType(MediaType.APPLICATION_JSON);
         eventHeaders.set("X-Agent-Id", registration.agentId());
