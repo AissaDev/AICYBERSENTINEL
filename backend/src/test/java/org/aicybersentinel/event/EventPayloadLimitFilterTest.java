@@ -3,6 +3,8 @@ package org.aicybersentinel.event;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import java.nio.charset.StandardCharsets;
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletRequestWrapper;
 import org.junit.jupiter.api.Test;
 import org.springframework.mock.web.MockFilterChain;
 import org.springframework.mock.web.MockHttpServletRequest;
@@ -38,6 +40,31 @@ class EventPayloadLimitFilterTest {
 
         assertThat(response.getStatus()).isEqualTo(413);
         assertThat(response.getContentAsString(StandardCharsets.UTF_8)).contains("16 KiB");
+        assertThat(chain.getRequest()).isNull();
+    }
+
+    @Test
+    void rejectsOversizedChunkedBodyWithoutContentLength() throws Exception {
+        byte[] body = new byte[EventPayloadLimitFilter.MAX_EVENT_BYTES + 1];
+        MockHttpServletRequest original = new MockHttpServletRequest("POST", "/api/v1/events");
+        original.setContent(body);
+        HttpServletRequest request = new HttpServletRequestWrapper(original) {
+            @Override
+            public int getContentLength() {
+                return -1;
+            }
+
+            @Override
+            public long getContentLengthLong() {
+                return -1;
+            }
+        };
+        MockHttpServletResponse response = new MockHttpServletResponse();
+        MockFilterChain chain = new MockFilterChain();
+
+        filter.doFilter(request, response, chain);
+
+        assertThat(response.getStatus()).isEqualTo(413);
         assertThat(chain.getRequest()).isNull();
     }
 
