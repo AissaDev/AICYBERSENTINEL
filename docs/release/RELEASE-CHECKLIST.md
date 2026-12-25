@@ -3,6 +3,7 @@
 ## Product and functionality
 
 - [ ] Agent registration and lifecycle work end to end.
+- [ ] Read-only AgentShield console loads real inventory and alert data after admin authentication.
 - [ ] Proof-of-possession verification uses Ed25519 and replay-resistant challenges.
 - [ ] Concurrent proof submissions cannot consume the same challenge twice.
 - [ ] Event intake authenticates active identities.
@@ -31,6 +32,7 @@
 - [ ] Docker Compose deployment succeeds with required secrets and loopback-only port bindings.
 - [ ] Shared deployments follow the TLS, management-network, secret-store and reverse-proxy rate-limit guidance.
 - [ ] Health/readiness endpoints behave correctly.
+- [ ] Console uses same-origin API calls, no third-party scripts and no browser storage for admin secrets.
 - [ ] OpenAPI contract matches implementation and has no duplicate schema keys.
 - [ ] Quick-start and configuration reference are complete.
 - [ ] Backup, restore, upgrade, and incident-response notes exist.

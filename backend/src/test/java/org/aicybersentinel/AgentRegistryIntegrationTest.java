@@ -104,6 +104,24 @@ class AgentRegistryIntegrationTest {
         assertThat(alerts.getStatusCode()).isEqualTo(HttpStatus.OK);
         assertThat(alerts.getBody()).contains("HIGH_SEVERITY_EVENT", "TOOL_ACCESS_DENIED");
 
+        ResponseEntity<String> inventory = http.exchange(
+                BASE + "/admin/agents", HttpMethod.GET, new HttpEntity<>(adminHeaders), String.class);
+        assertThat(inventory.getStatusCode()).isEqualTo(HttpStatus.OK);
+        assertThat(inventory.getBody()).contains(registration.agentId(), "test-agent");
+
+        ResponseEntity<String> recentAlerts = http.exchange(
+                BASE + "/admin/agents/alerts", HttpMethod.GET,
+                new HttpEntity<>(adminHeaders), String.class);
+        assertThat(recentAlerts.getStatusCode()).isEqualTo(HttpStatus.OK);
+        assertThat(recentAlerts.getBody()).contains("HIGH_SEVERITY_EVENT", "TOOL_ACCESS_DENIED");
+
+        HttpHeaders invalidAdminHeaders = new HttpHeaders();
+        invalidAdminHeaders.set("X-Admin-Key", "incorrect-key");
+        ResponseEntity<String> deniedInventory = http.exchange(
+                BASE + "/admin/agents", HttpMethod.GET,
+                new HttpEntity<>(invalidAdminHeaders), String.class);
+        assertThat(deniedInventory.getStatusCode()).isEqualTo(HttpStatus.UNAUTHORIZED);
+
         ResponseEntity<String> replay = http.exchange(
                 BASE + "/events", HttpMethod.POST, entity, String.class);
         assertThat(replay.getStatusCode()).isEqualTo(HttpStatus.UNAUTHORIZED);
@@ -189,6 +207,19 @@ class AgentRegistryIntegrationTest {
                 BASE + "/admin/agents/" + registration.agentId() + "/capabilities",
                 HttpMethod.PATCH, nullGrant, String.class);
         assertThat(rejected.getStatusCode()).isEqualTo(HttpStatus.BAD_REQUEST);
+    }
+
+    @Test
+    void servesAgentShieldConsoleWithSecurityHeaders() {
+        ResponseEntity<String> response = http.getForEntity("/", String.class);
+
+        assertThat(response.getStatusCode()).isEqualTo(HttpStatus.OK);
+        assertThat(response.getBody()).contains("AGENTSHIELD CONSOLE", "admin-key");
+        assertThat(response.getHeaders().getFirst("Content-Security-Policy"))
+                .contains("frame-ancestors 'none'", "script-src 'self'");
+        assertThat(response.getHeaders().getFirst("X-Frame-Options")).isEqualTo("DENY");
+        assertThat(response.getHeaders().getFirst("X-Content-Type-Options")).isEqualTo("nosniff");
+        assertThat(response.getHeaders().getCacheControl()).contains("no-store");
     }
 
     @Test

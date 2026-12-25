@@ -31,12 +31,25 @@ public class AgentAdminController {
     private final String adminApiKey;
 
     public AgentAdminController(AgentService agentService, AuditService auditService,
-                                SecurityEventService eventService, DetectionService detectionService, @Value("${aicybersentinel.admin.api-key:}") String adminApiKey) {
+                                SecurityEventService eventService, DetectionService detectionService,
+                                @Value("${aicybersentinel.admin.api-key:}") String adminApiKey) {
         this.agentService = agentService;
         this.auditService = auditService;
         this.eventService = eventService;
         this.detectionService = detectionService;
         this.adminApiKey = adminApiKey;
+    }
+
+    @GetMapping
+    public List<AgentResponse> agents(@RequestHeader("X-Admin-Key") String suppliedKey) {
+        requireAdmin(suppliedKey);
+        return agentService.findRecent();
+    }
+
+    @GetMapping("/alerts")
+    public List<SecurityAlertResponse> recentAlerts(@RequestHeader("X-Admin-Key") String suppliedKey) {
+        requireAdmin(suppliedKey);
+        return detectionService.findRecent();
     }
 
     @PatchMapping("/{agentId}/status")
