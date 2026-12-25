@@ -170,6 +170,27 @@ class AgentRegistryIntegrationTest {
         assertThat(rejected.getStatusCode()).isEqualTo(HttpStatus.UNAUTHORIZED);
     }
 
+    @Test
+    void administratorCanRevokeAllCapabilitiesAndNullEntriesAreRejected() throws Exception {
+        RegistrationResponse registration = register(newEd25519KeyPair());
+        HttpHeaders headers = new HttpHeaders();
+        headers.set("X-Admin-Key", "test-admin-key");
+        headers.setContentType(MediaType.APPLICATION_JSON);
+
+        HttpEntity<String> revokeAll = new HttpEntity<>("{\"grantedCapabilities\":[]}", headers);
+        ResponseEntity<String> revoked = http.exchange(
+                BASE + "/admin/agents/" + registration.agentId() + "/capabilities",
+                HttpMethod.PATCH, revokeAll, String.class);
+        assertThat(revoked.getStatusCode()).isEqualTo(HttpStatus.OK);
+        assertThat(revoked.getBody()).contains("\"grantedCapabilities\":[]");
+
+        HttpEntity<String> nullGrant = new HttpEntity<>("{\"grantedCapabilities\":[null]}", headers);
+        ResponseEntity<String> rejected = http.exchange(
+                BASE + "/admin/agents/" + registration.agentId() + "/capabilities",
+                HttpMethod.PATCH, nullGrant, String.class);
+        assertThat(rejected.getStatusCode()).isEqualTo(HttpStatus.BAD_REQUEST);
+    }
+
     private void grantEventCapability(String agentId) {
         HttpHeaders headers = new HttpHeaders();
         headers.set("X-Admin-Key", "test-admin-key");
