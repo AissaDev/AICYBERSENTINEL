@@ -43,7 +43,7 @@ public class SecurityEventService {
     public SecurityEventResponse accept(String agentId, String timestampHeader, String nonce,
                                         String signatureBase64, String rawBody,
                                         SubmitSecurityEventRequest request) {
-        Agent agent = agentService.requireActiveAgent(agentId);
+        Agent agent = agentService.requireActiveAgentWithCapability(agentId, "submit:security-events");
         long timestamp;
         try {
             timestamp = Long.parseLong(timestampHeader);
