@@ -42,15 +42,15 @@ AICyberSentinel aims to give organizations an open, interoperable security found
 | Registration and lifecycle | Track enrollment, verification, suspension and revocation. |
 | Access control | Apply explicit, least-privilege permissions to protected operations. |
 | Security monitoring | Collect structured security signals without collecting full prompts by default. |
-| Threat detection | Highlight suspicious patterns with evidence and uncertainty—not unsupported claims of intent. |
+| Threat detection | Apply explainable baseline rules and highlight suspicious patterns with evidence and uncertainty—not unsupported claims of intent. |
 | Audit and response | Help teams investigate events and make accountable response decisions. |
 | Privacy by design | Minimize data, control retention and keep sensitive content out of the registry. |
 
 ## First milestone: v0.1.0
 
-The first public preview is intentionally focused. It will target a self-hostable agent registry, cryptographic proof of key possession, a structured security-event intake API, a testable policy baseline, audit records, PostgreSQL persistence and automated tests.
+The first public preview is intentionally focused. It will target a self-hostable agent registry, cryptographic proof of key possession, a structured security-event intake API, a testable policy baseline, explainable detection alerts, audit records, PostgreSQL persistence and automated tests.
 
-See the [v0.1.0 scope](docs/product/V0.1-SCOPE.md), [implementation architecture](docs/architecture/DECISIONS-V0.1.md), [release checklist](docs/release/RELEASE-CHECKLIST.md) and [backend quick start](backend/README.md).
+See the [detection rules](docs/detection/RULES.md), [v0.1.0 scope](docs/product/V0.1-SCOPE.md), [implementation architecture](docs/architecture/DECISIONS-V0.1.md), [release checklist](docs/release/RELEASE-CHECKLIST.md) and [backend quick start](backend/README.md).
 
 ## Privacy and GDPR
 
