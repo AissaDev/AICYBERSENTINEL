@@ -77,6 +77,22 @@ class EventPayloadLimitFilterTest {
     }
 
     @Test
+    void appliesTheAuthorizationLimitEvenWhenTheUnknownAgentPathSegmentIsLong() throws Exception {
+        byte[] body = new byte[EventPayloadLimitFilter.MAX_SIGNED_REQUEST_BYTES + 1];
+        String longAgentId = "x".repeat(65);
+        MockHttpServletRequest request = new MockHttpServletRequest(
+                "POST", "/api/v1/agents/" + longAgentId + "/authorize");
+        request.setContent(body);
+        MockHttpServletResponse response = new MockHttpServletResponse();
+        MockFilterChain chain = new MockFilterChain();
+
+        filter.doFilter(request, response, chain);
+
+        assertThat(response.getStatus()).isEqualTo(413);
+        assertThat(chain.getRequest()).isNull();
+    }
+
+    @Test
     void doesNotApplyTheSignedRequestLimitToRegistrationEndpoint() throws Exception {
         MockHttpServletRequest request = new MockHttpServletRequest("POST", "/api/v1/agents");
         request.setContent("registration".getBytes(StandardCharsets.UTF_8));
