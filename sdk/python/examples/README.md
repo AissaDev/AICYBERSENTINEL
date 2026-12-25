@@ -14,12 +14,15 @@ It does not execute an exploit, send a prompt, or inspect customer data.
 3. Set the administrator key in your environment. Do not put it in source control.
 
        export AICYSENTINEL_ADMIN_API_KEY="your-local-admin-key"
+       # PowerShell: $env:AICYSENTINEL_ADMIN_API_KEY="your-local-admin-key"
 
 4. Run the example:
 
        python demo_agent.py
 
-The script prompts for a passphrase and stores an encrypted Ed25519 private key plus the demo agent ID in the local `.local-demo/` directory. That directory is excluded from Git. The admin key is read from the environment and is never written to the state directory.
+On Windows PowerShell, use `$env:AICYSENTINEL_ADMIN_API_KEY="your-local-admin-key"` and then `python .\examples\demo_agent.py` from the `sdk/python` directory.
+
+The script prompts for a passphrase and stores an encrypted Ed25519 private key plus the demo agent ID in the local `.local-demo/` directory. For non-interactive CI only, `AICYSENTINEL_DEMO_PASSPHRASE` can supply the passphrase. That directory is excluded from Git. The admin key is read from the environment and is never written to the state directory.
 
 ## What to expect
 
