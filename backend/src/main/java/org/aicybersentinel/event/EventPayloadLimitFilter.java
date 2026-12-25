@@ -24,7 +24,7 @@ import org.springframework.web.filter.OncePerRequestFilter;
 @Component
 @Order(Ordered.HIGHEST_PRECEDENCE)
 public class EventPayloadLimitFilter extends OncePerRequestFilter {
-    static final int MAX_EVENT_BYTES = 16 * 1024;
+    static final int MAX_SIGNED_REQUEST_BYTES = 16 * 1024;
 
     @Override
     protected boolean shouldNotFilter(HttpServletRequest request) {
@@ -39,13 +39,13 @@ public class EventPayloadLimitFilter extends OncePerRequestFilter {
     @Override
     protected void doFilterInternal(HttpServletRequest request, HttpServletResponse response,
                                    FilterChain filterChain) throws ServletException, IOException {
-        if (request.getContentLengthLong() > MAX_EVENT_BYTES) {
+        if (request.getContentLengthLong() > MAX_SIGNED_REQUEST_BYTES) {
             reject(response);
             return;
         }
 
-        byte[] body = request.getInputStream().readNBytes(MAX_EVENT_BYTES + 1);
-        if (body.length > MAX_EVENT_BYTES) {
+        byte[] body = request.getInputStream().readNBytes(MAX_SIGNED_REQUEST_BYTES + 1);
+        if (body.length > MAX_SIGNED_REQUEST_BYTES) {
             reject(response);
             return;
         }
