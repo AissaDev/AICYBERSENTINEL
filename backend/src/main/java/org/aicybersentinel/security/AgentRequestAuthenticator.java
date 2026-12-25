@@ -20,6 +20,7 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 
 @Service
@@ -42,8 +43,8 @@ public class AgentRequestAuthenticator {
         this.maxClockSkewSeconds = maxClockSkewSeconds;
     }
 
-    @Transactional
-    public Agent authenticate(String agentId, String timestampHeader, String nonce,
+    @Transactional(propagation = Propagation.REQUIRES_NEW)
+    public void authenticate(String agentId, String timestampHeader, String nonce,
                               String signatureBase64, String method, String path, String rawBody) {
         Agent agent = agents.findById(agentId)
                 .orElseThrow(() -> new ApiException(HttpStatus.UNAUTHORIZED, "Unknown agent identity"));
@@ -78,7 +79,6 @@ public class AgentRequestAuthenticator {
         } catch (DataIntegrityViolationException exception) {
             throw new ApiException(HttpStatus.UNAUTHORIZED, "Request nonce has already been used");
         }
-        return agent;
     }
 
     private void verifySignature(Agent agent, long timestamp, String nonce, String signatureBase64,
