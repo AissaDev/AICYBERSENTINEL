@@ -10,6 +10,7 @@ import java.util.Base64;
 import java.util.HexFormat;
 import java.util.UUID;
 import org.aicybersentinel.agent.Agent;
+import org.aicybersentinel.alert.DetectionService;
 import org.aicybersentinel.agent.AgentService;
 import org.aicybersentinel.common.ApiException;
 import org.springframework.beans.factory.annotation.Value;
@@ -25,14 +26,16 @@ public class SecurityEventService {
     private final AgentService agentService;
     private final RequestNonceRepository nonces;
     private final SecurityEventRepository events;
+    private final DetectionService detectionService;
     private final long maxClockSkewSeconds;
 
     public SecurityEventService(AgentService agentService, RequestNonceRepository nonces,
-                                SecurityEventRepository events,
+                                SecurityEventRepository events, DetectionService detectionService,
                                 @Value("${aicybersentinel.request.max-clock-skew-seconds:300}") long maxClockSkewSeconds) {
         this.agentService = agentService;
         this.nonces = nonces;
         this.events = events;
+        this.detectionService = detectionService;
         this.maxClockSkewSeconds = maxClockSkewSeconds;
     }
 
@@ -76,6 +79,7 @@ public class SecurityEventService {
         SecurityEvent event = events.save(new SecurityEvent(UUID.randomUUID().toString(), agentId,
                 request.eventType(), request.occurredAt(), request.severity(),
                 request.resourceReference(), receivedAt));
+        detectionService.evaluate(event);
         return new SecurityEventResponse(event.getId(), event.getAgentId(), event.getEventType(),
                 event.getOccurredAt(), event.getSeverity(), event.getReceivedAt());
     }
