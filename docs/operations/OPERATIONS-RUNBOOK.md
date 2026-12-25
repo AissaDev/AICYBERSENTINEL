@@ -70,7 +70,7 @@ Protect the backup as sensitive data. Encrypt it at rest and in transit, restric
 docker compose stop api
 ```
 
-2. Ensure PostgreSQL is running and restore the chosen backup:
+1. Ensure PostgreSQL is running and restore the chosen backup:
 
 ```bash
 docker compose up -d postgres
@@ -80,7 +80,7 @@ docker compose exec -T postgres pg_restore \
   < backups/your-backup.dump
 ```
 
-3. Start the API and verify health and expected records:
+1. Start the API and verify health and expected records:
 
 ```bash
 docker compose up -d api
@@ -95,10 +95,10 @@ Run a controlled application-level verification with a test agent before returni
 Before every upgrade:
 
 1. Read the release notes and migration notes.
-2. Take and verify a database backup.
-3. Record the current application image or Git commit.
-4. Schedule a maintenance window and ensure a recovery owner is available.
-5. Apply the new version and monitor startup and health.
+1. Take and verify a database backup.
+1. Record the current application image or Git commit.
+1. Schedule a maintenance window and ensure a recovery owner is available.
+1. Apply the new version and monitor startup and health.
 
 For the Compose reference deployment:
 
@@ -118,18 +118,18 @@ Use `docker compose down` to stop the stack while preserving the database volume
 ### Suspected administrator-key exposure
 
 1. Restrict access to the console and administrative API.
-2. Generate a new high-entropy administrator key in the deployment's secret manager.
-3. Update the deployment secret and restart the API.
-4. Disconnect existing console sessions and verify that the old key is rejected.
-5. Review administrative audit events and preserve relevant evidence.
+1. Generate a new high-entropy administrator key in the deployment's secret manager.
+1. Update the deployment secret and restart the API.
+1. Disconnect existing console sessions and verify that the old key is rejected.
+1. Review administrative audit events and preserve relevant evidence.
 
 ### Suspected agent-key compromise
 
 1. Use the administrative API to suspend or revoke the affected agent.
-2. Replace its granted capability set with an empty list where appropriate.
-3. Review its security events, alerts, and audit history.
-4. Create a new agent identity with a newly generated key; do not reuse the compromised private key.
-5. Document the incident and assess whether data or downstream systems were affected.
+1. Replace its granted capability set with an empty list where appropriate.
+1. Review its security events, alerts, and audit history.
+1. Create a new agent identity with a newly generated key; do not reuse the compromised private key.
+1. Document the incident and assess whether data or downstream systems were affected.
 
 A revoked identity is not reactivated. A new identity and key are required.
 
