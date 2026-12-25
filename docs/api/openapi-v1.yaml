@@ -576,40 +576,6 @@ components:
           type: string
           format: date-time
 
-        - name: X-Agent-Nonce
-          in: header
-          required: true
-          schema:
-            type: string
-            minLength: 16
-            maxLength: 128
-        - name: X-Agent-Signature
-          in: header
-          required: true
-          schema:
-            type: string
-            description: Base64-encoded Ed25519 signature
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              $ref: '#/components/schemas/SecurityEventRequest'
-      responses:
-        '200':
-          description: Event accepted
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/SecurityEvent'
-        '400':
-          description: Invalid event
-        '401':
-          description: Authentication failed, agent inactive or replay detected
-        '403':
-          description: Agent has not been granted submit:security-events
-        '413':
-          description: Payload exceeds 16 KiB
 components:
   parameters:
     AgentId:
