@@ -56,7 +56,7 @@ The intended operator experience is to discover and inventory AI agents, underst
 
 ## First milestone: v0.1.0 preview
 
-The first public preview includes a self-hostable agent registry, cryptographic proof of key possession, structured security-event intake, a least-privilege policy baseline, explainable detection alerts, a Python agent SDK, audit records, PostgreSQL persistence, automated tests and a minimal read-only AgentShield operator console.
+The first public preview includes a self-hostable agent registry, cryptographic proof of key possession, signed tool-authorization decisions, a reference Python gateway wrapper, structured security-event intake, explainable detection alerts, audit records, PostgreSQL persistence, automated tests and a minimal read-only AgentShield operator console.
 
 - [Python SDK](sdk/python/README.md)
 - [Run the end-to-end demo](sdk/python/examples/README.md)
@@ -66,7 +66,6 @@ The first public preview includes a self-hostable agent registry, cryptographic 
 - [Release readiness checklist](docs/release/RELEASE-CHECKLIST.md)
 - [Backend quick start](backend/README.md)\n- [AgentShield console guide](docs/operations/AGENTSHIELD-CONSOLE.md)
 - [Deployment security baseline](docs/operations/DEPLOYMENT-SECURITY.md)
-- [Continuous security scanning](docs/operations/CONTINUOUS-SECURITY-SCANNING.md)
 - [Continuous security scanning](docs/operations/CONTINUOUS-SECURITY-SCANNING.md)
 
 ## Privacy and GDPR
@@ -90,7 +89,7 @@ Read the [data protection baseline](docs/privacy/DATA-PROTECTION.md).
 
 AICyberSentinel is an early-stage, experimental open-source initiative. It is not yet a production-ready security product, a recognized international standard, a global registration authority or a certification scheme. No system can guarantee detection or prevention of every cyberattack. Do not rely on early prototypes as the only protection for production systems.
 
-The current preview does not inspect all tool traffic, monitor activity that bypasses integrations, automatically block arbitrary production actions, or certify GDPR compliance. See the [v0.1.0 scope](docs/product/V0.1-SCOPE.md).
+The current preview does not inspect all tool traffic or monitor activity that bypasses integrations. The Python gateway wrapper can be bypassed if an agent calls tools directly; production enforcement must be placed at the tool/API boundary and direct egress must be restricted. The preview does not automatically block arbitrary production actions or certify GDPR compliance. See the [v0.1.0 scope](docs/product/V0.1-SCOPE.md).
 
 ## Contributing and security reports
 
