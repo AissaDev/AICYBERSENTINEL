@@ -1,4 +1,4 @@
-# AICyberSentinel v0.1.0-preview
+# AICyberSentinel v0.1.0-rc.1
 
 > **Candidate for project-owner review — not published.**
 
@@ -8,7 +8,7 @@
 
 ## What this preview delivers
 
-AICyberSentinel v0.1.0-preview is a first runnable reference implementation of an AI-agent identity and security-event workflow.
+AICyberSentinel v0.1.0-rc.1 is a first runnable reference implementation of an AI-agent identity and security-event workflow.
 
 - **Agent registry:** register agent identities and track PENDING, ACTIVE, SUSPENDED and REVOKED lifecycle states.
 - **Proof of possession:** verify control of an Ed25519 private key using a short-lived, single-use challenge.
@@ -68,4 +68,4 @@ See the repository [README](../../README.md) for the product illustrations, Agen
 
 ## Approval status
 
-This document is a candidate release note for review. No public release tag or binary release is created by this change. The project owner should validate the preview in a controlled environment before the maintainers mark v0.1.0-preview as approved or begin v0.2 work.
+This document is a candidate release note for review. No public release tag or binary release is created by this change. The project owner should validate the preview in a controlled environment before the maintainers mark v0.1.0-rc.1 as approved or begin v0.2 work.
