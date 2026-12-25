@@ -8,12 +8,13 @@ The v0.1 reference backend is a Java 21 / Spring Boot service. A companion [Pyth
 
 ## Run with Docker Compose
 
-From the repository root, set an administrative key and start the stack:
+From the repository root, set strong local secrets before starting the stack:
 
+    export POSTGRES_PASSWORD="$(openssl rand -hex 32)"
     export AICYSENTINEL_ADMIN_API_KEY="$(openssl rand -hex 32)"
     docker compose up --build -d
 
-The API listens on port 8080. PostgreSQL is available only on the internal Compose network. Check readiness with:
+The Compose file refuses to start if either secret is missing. The API listens on port 8080 and PostgreSQL on port 5432, both bound to loopback only for local development. Check readiness with:
 
     curl http://localhost:8080/actuator/health
 
@@ -23,13 +24,12 @@ To stop the stack:
 
 To remove the local database volume as well, use docker compose down -v. This permanently deletes the local database.
 
-The default PostgreSQL password in the Compose file is for local development only. Set POSTGRES_PASSWORD to a strong secret before any shared or non-local deployment. Do not expose the database port publicly.
-
 ## Run the API from source
 
 1. Start PostgreSQL: docker compose up -d postgres
 2. Set AICYSENTINEL_ADMIN_API_KEY to a high-entropy secret.
-3. Start the API: mvn -f backend/pom.xml spring-boot:run
+3. Set SPRING_DATASOURCE_PASSWORD to the same POSTGRES_PASSWORD used by Compose.
+4. Start the API: mvn -f backend/pom.xml spring-boot:run
 
 ## API endpoints
 
@@ -71,7 +71,7 @@ The signature covers this exact UTF-8 canonical message, with one LF newline bet
     /api/v1/events
     {sha256HexOfExactRawUtf8RequestBody}
 
-The event endpoint enforces the 16 KiB limit before MVC parses the body, including requests without a Content-Length header. Rule-based detection evaluates high-severity reports, selected suspicious event types, and repeated access denials. Alerts are investigative signals, not proof of malicious intent. See the [v0.1 detection rules](../docs/detection/RULES.md) for thresholds and limitations. The server rejects stale timestamps, repeated nonces, invalid signatures, non-active identities, and oversized payloads. Keep event data minimal; prompts and model outputs are not part of the v0.1 event schema.
+The event endpoint enforces the 16 KiB limit before MVC parses the body, including requests without a Content-Length header. Unknown JSON properties are rejected so unmodeled content such as prompts cannot silently pass through the event contract. Rule-based detection evaluates high-severity reports, selected suspicious event types, and repeated access denials. Alerts are investigative signals, not proof of malicious intent. See the [v0.1 detection rules](../docs/detection/RULES.md) for thresholds and limitations.
 
 ## Tests
 
@@ -81,9 +81,23 @@ Run:
 
 The suite includes isolated H2 API-flow tests and a PostgreSQL integration test that applies Flyway migrations and validates the Hibernate schema against a real PostgreSQL service. GitHub Actions provisions this service for every backend verification run. To run the PostgreSQL test locally, start the Compose database and set AICYSENTINEL_TEST_POSTGRES_URL, SPRING_DATASOURCE_URL, SPRING_DATASOURCE_USERNAME and SPRING_DATASOURCE_PASSWORD before running Maven.
 
+## Deployment security requirements
+
+The Compose configuration is deliberately local-only: API and database ports bind to 127.0.0.1. Do not remove that restriction on a production host without an explicit network design.
+
+For any shared or production deployment:
+
+- Put the API behind a maintained TLS reverse proxy; do not send agent signatures or admin credentials over plain HTTP.
+- Keep the administrative API reachable only from a trusted management network or VPN.
+- Store secrets in a managed secret store, rotate them, and never put them in source control, images, logs or shell history.
+- Apply per-IP and per-agent rate limits to registration, proof verification and event intake at the reverse proxy or WAF. This preview does not include a distributed rate limiter.
+- Restrict outbound access, database access and container privileges; configure backups and test restoration.
+- Define retention and deletion for database backups and snapshots, not only live tables.
+- Review the [threat model](../docs/threat-model/README.md) and [data protection baseline](../docs/privacy/DATA-PROTECTION.md).
+
 ## Preview limitations
 
-This service is an early reference implementation. It does not provide global federation, a production gateway, a full SOC/SIEM, automatic threat attribution, or a GDPR compliance guarantee. Review the threat model and deployment requirements before use.
+This service is an early reference implementation. It does not provide global federation, a production gateway, a full SOC/SIEM, automatic threat attribution, distributed rate limiting, or a GDPR compliance guarantee. Review the threat model and deployment requirements before use.
 
 ## Retention defaults
 
