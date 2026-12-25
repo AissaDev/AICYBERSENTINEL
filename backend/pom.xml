@@ -14,6 +14,7 @@
   <description>Reference service for AI agent identity, proof of possession and security event intake.</description>
   <properties>
     <java.version>21</java.version>
+    <tomcat.version>10.1.63</tomcat.version>
   </properties>
   <dependencies>
     <dependency><groupId>org.springframework.boot</groupId><artifactId>spring-boot-starter-web</artifactId></dependency>
