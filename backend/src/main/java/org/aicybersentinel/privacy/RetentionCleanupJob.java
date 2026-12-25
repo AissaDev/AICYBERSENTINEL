@@ -40,7 +40,7 @@ public class RetentionCleanupJob {
             throw new IllegalArgumentException("Retention periods must be at least one day");
         }
         if (alertRetentionDays > eventRetentionDays) {
-            throw new IllegalArgumentException("Alert retention must not exceed security-event evidence retention");
+            throw new IllegalArgumentException("alert retention must not exceed security-event evidence retention");
         }
         this.challenges = challenges;
         this.nonces = nonces;
