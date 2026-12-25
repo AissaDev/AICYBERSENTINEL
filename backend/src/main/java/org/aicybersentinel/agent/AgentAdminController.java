@@ -6,6 +6,8 @@ import java.security.MessageDigest;
 import java.util.List;
 import org.aicybersentinel.audit.AuditEventResponse;
 import org.aicybersentinel.audit.AuditService;
+import org.aicybersentinel.event.SecurityEventResponse;
+import org.aicybersentinel.event.SecurityEventService;
 import org.aicybersentinel.common.ApiException;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpStatus;
@@ -22,12 +24,14 @@ import org.springframework.web.bind.annotation.RestController;
 public class AgentAdminController {
     private final AgentService agentService;
     private final AuditService auditService;
+    private final SecurityEventService eventService;
     private final String adminApiKey;
 
     public AgentAdminController(AgentService agentService, AuditService auditService,
-                                @Value("${aicybersentinel.admin.api-key:}") String adminApiKey) {
+                                SecurityEventService eventService, @Value("${aicybersentinel.admin.api-key:}") String adminApiKey) {
         this.agentService = agentService;
         this.auditService = auditService;
+        this.eventService = eventService;
         this.adminApiKey = adminApiKey;
     }
 
@@ -45,6 +49,13 @@ public class AgentAdminController {
         requireAdmin(suppliedKey);
         agentService.get(agentId);
         return auditService.findForAgent(agentId);
+    }
+
+    @GetMapping("/{agentId}/events")
+    public List<SecurityEventResponse> events(@PathVariable String agentId,
+                                              @RequestHeader("X-Admin-Key") String suppliedKey) {
+        requireAdmin(suppliedKey);
+        return eventService.findForAgent(agentId);
     }
 
     private void requireAdmin(String suppliedKey) {
