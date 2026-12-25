@@ -39,7 +39,7 @@ AICyberSentinel aims to give organizations an open, interoperable security found
 
 The first public preview is intentionally focused. It will target a self-hostable agent registry, cryptographic proof of key possession, a structured security-event intake API, a testable policy baseline, audit records, PostgreSQL persistence and automated tests.
 
-See the [v0.1.0 scope](docs/product/V0.1-SCOPE.md), [implementation architecture](docs/architecture/DECISIONS-V0.1.md) and [release checklist](docs/release/RELEASE-CHECKLIST.md).
+See the [v0.1.0 scope](docs/product/V0.1-SCOPE.md), [implementation architecture](docs/architecture/DECISIONS-V0.1.md), [release checklist](docs/release/RELEASE-CHECKLIST.md) and [backend quick start](backend/README.md).
 
 ## Privacy and GDPR
 

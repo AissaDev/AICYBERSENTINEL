@@ -5,10 +5,12 @@ on:
     branches: [main]
     paths:
       - "backend/**"
+      - "docker-compose.yml"
   pull_request:
     branches: [main]
     paths:
       - "backend/**"
+      - "docker-compose.yml"
   workflow_dispatch:
 
 permissions:
@@ -16,7 +18,7 @@ permissions:
 
 jobs:
   verify:
-    name: Java 21 build and tests
+    name: Java 21 build, tests and container
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
@@ -29,3 +31,10 @@ jobs:
           cache: maven
       - name: Verify
         run: mvn -B -ntp -f backend/pom.xml clean verify
+      - name: Build container image
+        run: docker build -f backend/Dockerfile -t aicybersentinel-api:ci backend
+      - name: Validate Compose configuration
+        env:
+          AICYSENTINEL_ADMIN_API_KEY: ci-only-secret
+          POSTGRES_PASSWORD: ci-only-password
+        run: docker compose config --quiet
