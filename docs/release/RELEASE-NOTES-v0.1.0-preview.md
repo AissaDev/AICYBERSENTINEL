@@ -1,6 +1,6 @@
 # AICyberSentinel v0.1.0-preview
 
-<badge>Candidate for project-owner review — not published</badge>
+> **Candidate for project-owner review — not published.**
 
 **Release state:** Preview candidate  
 **Target:** Self-hosted development and controlled pilot environments  
