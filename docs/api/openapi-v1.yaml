@@ -1,0 +1,255 @@
+openapi: 3.1.0
+info:
+  title: AICyberSentinel Agent Registry API
+  version: 0.1.0-draft
+  description: Draft API for agent identity registration, proof of possession and security event intake.
+servers:
+  - url: http://localhost:8080
+paths:
+  /api/v1/agents:
+    post:
+      summary: Register an agent identity
+      operationId: registerAgent
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RegisterAgentRequest'
+      responses:
+        '201':
+          description: Pending identity and proof challenge created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RegistrationResponse'
+        '400':
+          description: Invalid request or invalid Ed25519 public key
+  /api/v1/agents/{agentId}/verify:
+    post:
+      summary: Verify proof of possession
+      operationId: verifyAgent
+      parameters:
+        - $ref: '#/components/parameters/AgentId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [signatureBase64]
+              properties:
+                signatureBase64:
+                  type: string
+      responses:
+        '200':
+          description: Agent activated
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Agent'
+        '401':
+          description: Invalid signature
+        '409':
+          description: Agent is not awaiting verification
+        '410':
+          description: Challenge expired
+  /api/v1/agents/{agentId}:
+    get:
+      summary: Read public agent metadata
+      operationId: getAgent
+      parameters:
+        - $ref: '#/components/parameters/AgentId'
+      responses:
+        '200':
+          description: Agent metadata
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Agent'
+        '404':
+          description: Agent not found
+  /api/v1/admin/agents/{agentId}/status:
+    patch:
+      summary: Suspend or revoke an agent
+      operationId: changeAgentStatus
+      parameters:
+        - $ref: '#/components/parameters/AgentId'
+        - name: X-Admin-Key
+          in: header
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [status]
+              properties:
+                status:
+                  type: string
+                  enum: [SUSPENDED, REVOKED]
+      responses:
+        '200':
+          description: Lifecycle status changed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Agent'
+        '401':
+          description: Invalid administrative credential
+        '503':
+          description: Administrative API is not configured
+  /api/v1/events:
+    post:
+      summary: Submit a signed security event
+      operationId: submitSecurityEvent
+      description: Signature covers agent ID, timestamp, nonce, HTTP method, path and SHA-256 hex digest of the exact raw UTF-8 request body, joined by LF newlines.
+      parameters:
+        - name: X-Agent-Id
+          in: header
+          required: true
+          schema:
+            type: string
+        - name: X-Agent-Timestamp
+          in: header
+          required: true
+          schema:
+            type: integer
+            format: int64
+        - name: X-Agent-Nonce
+          in: header
+          required: true
+          schema:
+            type: string
+            minLength: 16
+            maxLength: 128
+        - name: X-Agent-Signature
+          in: header
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SecurityEventRequest'
+      responses:
+        '200':
+          description: Event accepted
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SecurityEvent'
+        '400':
+          description: Invalid event
+        '401':
+          description: Authentication failed, agent inactive or replay detected
+        '413':
+          description: Payload exceeds 16 KiB
+components:
+  parameters:
+    AgentId:
+      name: agentId
+      in: path
+      required: true
+      schema:
+        type: string
+        format: uuid
+  schemas:
+    RegisterAgentRequest:
+      type: object
+      required: [displayName, operatorReference, publicKeyBase64, capabilities]
+      properties:
+        displayName:
+          type: string
+          maxLength: 120
+        operatorReference:
+          type: string
+          maxLength: 160
+        publicKeyBase64:
+          type: string
+          description: Ed25519 public key in Base64-encoded X.509 SubjectPublicKeyInfo format.
+        capabilities:
+          type: array
+          maxItems: 30
+          items:
+            type: string
+            maxLength: 80
+    RegistrationResponse:
+      type: object
+      required: [agentId, status, challenge, expiresAt, signingMessage]
+      properties:
+        agentId:
+          type: string
+          format: uuid
+        status:
+          type: string
+          enum: [PENDING]
+        challenge:
+          type: string
+        expiresAt:
+          type: string
+          format: date-time
+        signingMessage:
+          type: string
+    Agent:
+      type: object
+      required: [id, displayName, operatorReference, capabilities, status, createdAt]
+      properties:
+        id:
+          type: string
+          format: uuid
+        displayName:
+          type: string
+        operatorReference:
+          type: string
+        capabilities:
+          type: array
+          items:
+            type: string
+        status:
+          type: string
+          enum: [PENDING, ACTIVE, SUSPENDED, REVOKED]
+        createdAt:
+          type: string
+          format: date-time
+    SecurityEventRequest:
+      type: object
+      required: [eventType, occurredAt, severity]
+      properties:
+        eventType:
+          type: string
+          pattern: '^[A-Z][A-Z0-9_]{1,79}$'
+        occurredAt:
+          type: string
+          format: date-time
+        severity:
+          type: string
+          enum: [INFO, WARN, HIGH, CRITICAL]
+        resourceReference:
+          type: string
+          maxLength: 200
+    SecurityEvent:
+      type: object
+      required: [eventId, agentId, eventType, occurredAt, severity, receivedAt]
+      properties:
+        eventId:
+          type: string
+          format: uuid
+        agentId:
+          type: string
+          format: uuid
+        eventType:
+          type: string
+        occurredAt:
+          type: string
+          format: date-time
+        severity:
+          type: string
+        receivedAt:
+          type: string
+          format: date-time
