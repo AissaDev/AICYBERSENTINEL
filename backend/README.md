@@ -48,7 +48,7 @@ Administrative endpoints require the X-Admin-Key header. The API returns 503 for
 
 The registration request includes an Ed25519 public key in Base64-encoded X.509 SubjectPublicKeyInfo format. The server creates a PENDING identity and a random, short-lived challenge. It returns a signingMessage string. The agent operator signs the exact UTF-8 bytes of that string using the corresponding private key and submits the Base64-encoded signature to the verification endpoint.
 
-The server never receives or stores the private key. A challenge is single-use and expires after the configured TTL.
+The server never receives or stores the private key. A challenge is single-use and expires after the configured TTL. The operator reference is an opaque internal identifier and is not included in the public agent response. Use a display name suitable for public disclosure.
 
 ## Signed event request
 
