@@ -10,7 +10,7 @@
 4. The SDK sends a signed authorization request containing the agent ID, timestamp, one-time nonce, HTTP method, exact path and SHA-256 digest of the exact JSON body.
 5. The registry verifies identity, signature, timestamp and replay protection, then checks the administrator-granted capability.
 6. The API returns ALLOW or DENY. A denied request is recorded as a `TOOL_ACCESS_DENIED` security event and an audit action.
-7. The SDK invokes the local tool callable only for ALLOW. For DENY it raises `PermissionError` and does not invoke the callable.
+7. The SDK invokes the local tool callable only for ALLOW. For DENY it raises `PermissionError` and does not invoke the callable. The decision is point-in-time; the actual tool server should re-check authorization at its own boundary for high-impact operations.
 
 ## Capability semantics
 
