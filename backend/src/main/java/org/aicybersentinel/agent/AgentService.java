@@ -94,6 +94,13 @@ public class AgentService {
         return toResponse(findAgent(agentId));
     }
 
+    @Transactional(readOnly = true)
+    public List<AgentResponse> findRecent() {
+        return agents.findTop100ByOrderByCreatedAtDesc().stream()
+                .map(this::toResponse)
+                .toList();
+    }
+
     @Transactional
     public AgentResponse changeStatus(String agentId, AgentStatus status) {
         if (status != AgentStatus.SUSPENDED && status != AgentStatus.REVOKED) {
