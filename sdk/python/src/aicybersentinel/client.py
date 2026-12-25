@@ -7,7 +7,7 @@ import os
 import time
 from datetime import datetime
 from pathlib import Path
-from typing import Any
+from typing import Any, Callable
 
 import requests
 from cryptography.hazmat.primitives import serialization
@@ -211,10 +211,12 @@ class AgentGateway:
         self,
         capability: str,
         resource_reference: str | None,
-        tool: Any,
+        tool: Callable[..., Any],
         *args: Any,
         **kwargs: Any,
     ) -> Any:
+        if not callable(tool):
+            raise TypeError("tool must be callable")
         decision = self.client.authorize(
             self.agent_id,
             self.identity,
@@ -224,6 +226,4 @@ class AgentGateway:
         if decision.get("decision") != "ALLOW":
             reason = decision.get("reason", "POLICY_DENIED")
             raise PermissionError(f"Tool invocation denied: {reason}")
-        if not callable(tool):
-            raise TypeError("tool must be callable")
         return tool(*args, **kwargs)
