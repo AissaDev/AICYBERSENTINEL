@@ -291,7 +291,7 @@ paths:
           required: true
           schema:
             type: string
-            pattern: '^[0-9]{13}
+            pattern: '^[0-9]{13}$'
         - name: X-Agent-Nonce
           in: header
           required: true
