@@ -1,31 +1,48 @@
 # Agent Registry Backend
 
-The v0.1 reference backend is a Java 21 / Spring Boot service. It provides agent registration, Ed25519 proof of possession, lifecycle administration, and signed security-event intake.
+The v0.1 reference backend is a Java 21 / Spring Boot service. It provides agent registration, Ed25519 proof of possession, lifecycle administration, signed security-event intake and queryable audit history.
 
 ## Requirements
 
-- Java 21
-- Maven 3.9+
-- Docker with Docker Compose
+- Docker with Docker Compose (recommended), or Java 21 and Maven 3.9+.
 
-## Run locally
+## Run with Docker Compose
 
-From the repository root:
+From the repository root, set an administrative key and start the stack:
+
+    export AICYSENTINEL_ADMIN_API_KEY="$(openssl rand -hex 32)"
+    docker compose up --build -d
+
+The API listens on port 8080. PostgreSQL is available only on the internal Compose network. Check readiness with:
+
+    curl http://localhost:8080/actuator/health
+
+To stop the stack:
+
+    docker compose down
+
+To remove the local database volume as well, use docker compose down -v. This permanently deletes the local database.
+
+The default PostgreSQL password in the Compose file is for local development only. Set POSTGRES_PASSWORD to a strong secret before any shared or non-local deployment. Do not expose the database port publicly.
+
+## Run the API from source
 
 1. Start PostgreSQL: docker compose up -d postgres
-2. Set an administrative API key in your shell. Example: export AICYSENTINEL_ADMIN_API_KEY='replace-with-a-long-random-secret'
+2. Set AICYSENTINEL_ADMIN_API_KEY to a high-entropy secret.
 3. Start the API: mvn -f backend/pom.xml spring-boot:run
 
-The API listens on port 8080. The database is configured through standard Spring datasource environment variables in deployment; local defaults are documented in the root compose file and must not be reused in production.
-
-## Verify the service
+## API endpoints
 
 - Health: GET /actuator/health
 - Register an agent: POST /api/v1/agents
 - Verify key possession: POST /api/v1/agents/{agentId}/verify
 - Read identity metadata: GET /api/v1/agents/{agentId}
 - Change lifecycle state: PATCH /api/v1/admin/agents/{agentId}/status
+- Read lifecycle audit history: GET /api/v1/admin/agents/{agentId}/audit
+- Read security event history: GET /api/v1/admin/agents/{agentId}/events
 - Submit security event: POST /api/v1/events
+
+Administrative endpoints require the X-Admin-Key header. The API returns 503 for admin operations if no key is configured.
 
 ## Registration proof
 
@@ -44,23 +61,21 @@ The agent sends these headers:
 
 The signature covers this exact UTF-8 canonical message, with one LF newline between fields and no trailing newline:
 
-AICyberSentinel-Request-v1
-{agentId}
-{timestampMillis}
-{nonce}
-POST
-/api/v1/events
-{sha256HexOfExactRawUtf8RequestBody}
+    AICyberSentinel-Request-v1
+    {agentId}
+    {timestampMillis}
+    {nonce}
+    POST
+    /api/v1/events
+    {sha256HexOfExactRawUtf8RequestBody}
 
 The body is the exact JSON byte sequence sent on the wire. The server rejects stale timestamps, repeated nonces, invalid signatures, non-active identities, and payloads larger than 16 KiB. Keep event data minimal; prompts and model outputs are not part of the v0.1 event schema.
 
-## Administration
-
-Lifecycle changes require the X-Admin-Key header and the AICYSENTINEL_ADMIN_API_KEY environment variable. If no key is configured, the administrative API returns 503. Use a high-entropy secret, a secret manager, TLS, restricted network access, and rotation procedures in any non-local deployment.
-
 ## Tests
 
-Run: mvn -B -ntp -f backend/pom.xml clean verify
+Run:
+
+    mvn -B -ntp -f backend/pom.xml clean verify
 
 Integration tests use an isolated H2 database. Production-like deployments should be tested against PostgreSQL as part of release validation.
 
