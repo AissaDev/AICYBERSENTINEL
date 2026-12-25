@@ -298,8 +298,8 @@ class AgentRegistryIntegrationTest {
         String nonce = UUID.randomUUID().toString().replace("-", "");
         String digest = HexFormat.of().formatHex(MessageDigest.getInstance("SHA-256")
                 .digest(body.getBytes(StandardCharsets.UTF_8)));
-        String canonical = "AICyberSentinel-Request-v1\\n" + agentId
-                + "\\n" + timestamp + "\\n" + nonce + "\\nPOST\\n/api/v1/events\\n" + digest;
+        String canonical = "AICyberSentinel-Request-v1\n" + agentId
+                + "\n" + timestamp + "\n" + nonce + "\nPOST\n/api/v1/events\n" + digest;
 
         HttpHeaders headers = new HttpHeaders();
         headers.setContentType(MediaType.APPLICATION_JSON);
