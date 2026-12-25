@@ -4,9 +4,9 @@ All notable changes to AICyberSentinel are documented here.
 
 ## Unreleased
 
-Changes after the v0.1.0 preview candidate will be recorded here.
+Changes after the v0.1.0-rc.1 candidate will be recorded here.
 
-## 0.1.0-preview (candidate for project-owner review; not published)
+## 0.1.0-rc.1 (candidate for project-owner review; not published)
 
 ### Added
 
