@@ -15,11 +15,13 @@ For development and tests:
 
 ## Register an agent
 
-    from aicybersentinel import AgentClient, AgentIdentity
+    from getpass import getpass
+from aicybersentinel import AgentClient, AgentIdentity
 
     client = AgentClient("http://localhost:8080")
     identity = AgentIdentity.generate()
-    identity.save_pem("./secrets/agent-ed25519.pem")
+    password = getpass("Private-key file password: ").encode("utf-8")
+    identity.save_pem("./secrets/agent-ed25519.pem", password=password)
 
     registration = client.register(
         identity=identity,
@@ -31,7 +33,7 @@ For development and tests:
     agent_id = registration["agentId"]
     client.verify(agent_id, identity, registration["signingMessage"])
 
-The private key is generated locally and is never sent to the registry. Protect the PEM file as a secret and do not commit it to source control. For stronger protection, use an operating-system key store or managed key service.
+The private key is generated locally, encrypted with a passphrase when saved, and never sent to the registry. Protect the passphrase and key file; do not commit either to source control. For stronger protection, use an operating-system key store or managed key service.
 
 ## Administrator grant
 
