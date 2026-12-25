@@ -83,3 +83,10 @@ These licenses do not grant rights to the project name, logo or trademarks.
 ---
 
 <p align="center"><strong>Open source. Global collaboration. A safer AI ecosystem.</strong></p>
+## Project vision
+
+<p align="center">
+  <img src="docs/assets/aicybersentinel-ecosystem.svg" alt="AICyberSentinel ecosystem: agent registration, authorization, security monitoring and accountable response" width="100%" />
+</p>
+
+<p align="center"><em>Illustrative project vision; implementation status and limitations are documented above.</em></p>
