@@ -1,57 +1,85 @@
 # AICyberSentinel
 
-**Securing the AI ecosystem. One agent at a time.**
+<p align="center">
+  <img src="docs/assets/aicybersentinel-hero.svg" alt="AICyberSentinel — protecting AI agents, business systems and data" width="100%" />
+</p>
 
-AICyberSentinel is an open-source initiative exploring a security and trust layer for AI-enabled systems. Its goal is to help organizations identify AI agents, understand what they are allowed to do, observe their behavior, and detect suspicious or harmful activity across agent-based environments.
+<p align="center">
+  <strong>Securing the AI ecosystem. One agent at a time.</strong><br />
+  An open-source initiative for AI agent identity, access control, security monitoring and privacy-aware threat detection.
+</p>
 
-> **Project status:** Early-stage, experimental initiative. The documents in this repository are proposals for discussion, not a published standard, production-ready security product, or recognized certification scheme.
+<p align="center">
+  <img alt="License: Apache 2.0" src="https://img.shields.io/badge/Code-Apache--2.0-blue.svg" />
+  <img alt="Specifications: CC BY 4.0" src="https://img.shields.io/badge/Specs-CC%20BY%204.0-lightgrey.svg" />
+  <img alt="Status: early preview" src="https://img.shields.io/badge/Status-early%20preview-orange.svg" />
+</p>
 
-## Why this project?
+## Why AICyberSentinel?
 
-AI agents can access tools, data, APIs, and other agents. This creates a wider security surface than a conventional application: identities may be unclear, permissions may be excessive, actions may be difficult to trace, and malicious or compromised agents may operate across organizational boundaries.
+Cyberattacks are increasingly targeting the systems, identities and data that organizations depend on. AI agents add a new layer of exposure: they can call tools, access APIs, process sensitive information and interact with other agents—sometimes with permissions or behavior that are difficult to observe.
 
-AICyberSentinel investigates a defence-in-depth approach: verifiable agent identity and lifecycle; trust and authorization; runtime monitoring; threat detection; auditability; and interoperability across vendors and frameworks.
+AICyberSentinel aims to give organizations an open, interoperable security foundation to identify agents, verify their identities, constrain what they can do, observe security-relevant activity and investigate suspicious behavior. The goal is to help businesses strengthen their cyber resilience and protect sensitive information, including personal data.
 
-## Design principles
+> **Our mission:** build practical, transparent and privacy-aware safeguards for an ecosystem where AI agents are becoming part of everyday business operations.
 
-1. Security by design: threat modeling, least privilege, secure defaults, and defense in depth.
-2. Open by default: specifications and core interfaces should be publicly reviewable.
-3. Privacy-aware: collect the minimum data needed; avoid centralizing sensitive prompts, payloads, or business data.
-4. No blind trust: registration is an identity signal, not proof that an agent is safe.
-5. Human accountability: organizations remain responsible for their agents and operational decisions.
-6. Interoperability: avoid coupling the project to one model provider, agent framework, or cloud.
-7. Resilience: design for partial outages, compromised credentials, and distributed deployments.
-8. Evidence over claims: security and trust claims must be testable and supported by documented evidence.
+## What we are building
 
-## Architecture direction
+| Capability | Purpose |
+|---|---|
+| Agent identity | Know which agent is connecting and who operates it. |
+| Registration and lifecycle | Track enrollment, verification, suspension and revocation. |
+| Access control | Apply explicit, least-privilege permissions to protected operations. |
+| Security monitoring | Collect structured security signals without collecting full prompts by default. |
+| Threat detection | Highlight suspicious patterns with evidence and uncertainty—not unsupported claims of intent. |
+| Audit and response | Help teams investigate events and make accountable response decisions. |
+| Privacy by design | Minimize data, control retention and keep sensitive content out of the registry. |
 
-The current proposal is a federated trust architecture: common protocol definitions and clearly governed trust anchors, combined with delegated authorities and replicated registry infrastructure. A single central service should not become a runtime dependency or single point of failure for every agent interaction.
+## First milestone: v0.1.0
 
-## Initial workstreams
+The first public preview is intentionally focused. It will target a self-hostable agent registry, cryptographic proof of key possession, a structured security-event intake API, a testable policy baseline, audit records, PostgreSQL persistence and automated tests.
 
-- Agent identity and lifecycle
-- Registration, ownership verification, suspension, and revocation
-- Trust anchors, delegation, and authorization policy
-- Sentinel gateway and runtime observation
-- Threat detection and incident response
-- Privacy-aware audit and evidence
-- SDKs, integrations, and interoperability tests
+See the [v0.1.0 scope](docs/product/V0.1-SCOPE.md), [implementation architecture](docs/architecture/DECISIONS-V0.1.md) and [release checklist](docs/release/RELEASE-CHECKLIST.md).
 
-## Repository structure
+## Privacy and GDPR
 
-See [ROADMAP.md](ROADMAP.md), [GOVERNANCE.md](GOVERNANCE.md), and [docs/architecture/overview.md](docs/architecture/overview.md).
+Privacy is an engineering requirement, not a marketing badge. The baseline avoids collecting prompts and model conversations by default, keeps private keys with the agent operator, minimizes event data and calls for configurable retention. The organization deploying the platform remains responsible for its GDPR obligations, including lawful basis, transparency, retention, data-subject rights and any required impact assessment. AICyberSentinel does not certify GDPR compliance.
 
-## Security and contributions
+Read our [data protection baseline](docs/privacy/DATA-PROTECTION.md).
 
-Please read [SECURITY.md](SECURITY.md) before reporting security issues and [CONTRIBUTING.md](CONTRIBUTING.md) before submitting changes. Do not publish exploitable vulnerabilities, secrets, private prompts, or customer data in public issues.
+## Security principles
 
-## Licensing
+- **No blind trust:** registration proves an identity relationship, not that an agent is safe.
+- **Least privilege:** authenticated agents do not automatically receive permission to act.
+- **Fail closed:** protected operations reject invalid, unknown, expired or revoked credentials.
+- **Privacy-aware telemetry:** collect the minimum security evidence needed.
+- **Human accountability:** high-impact containment decisions require explicit policy and appropriate oversight.
+- **Open review:** security assumptions, limitations and design decisions should be visible.
 
-- Code: [Apache License 2.0](LICENSE).
+## Project status
+
+AICyberSentinel is an early-stage, experimental open-source initiative. It is not yet a production-ready security product, a recognized international standard, a global registration authority or a certification scheme. No system can guarantee detection or prevention of every cyberattack. Do not rely on early prototypes as the only protection for production systems.
+
+## Contributing
+
+We welcome security reviews, threat-model feedback, protocol proposals, documentation improvements and implementation contributions. Please read [CONTRIBUTING.md](CONTRIBUTING.md) and [SECURITY.md](SECURITY.md) before contributing or reporting a vulnerability. Never publish secrets, private keys, customer data or exploitable vulnerability details in public issues.
+
+## Repository map
+
+- [Specification workstreams](specification/README.md)
+- [Architecture overview](docs/architecture/overview.md)
+- [Threat model](docs/threat-model/README.md)
+- [Data protection baseline](docs/privacy/DATA-PROTECTION.md)
+- [Roadmap](ROADMAP.md)
+- [Governance](GOVERNANCE.md)
+
+## Licenses
+
+- Source code: [Apache License 2.0](LICENSE).
 - Normative specifications and documentation: [CC BY 4.0](specification/LICENSE).
 
-These licenses do not grant rights to project names, logos, or trademarks.
+These licenses do not grant rights to the project name, logo or trademarks.
 
-## Disclaimer
+---
 
-AICyberSentinel is an independent open-source initiative. It is not affiliated with or endorsed by any government, standards body, or vendor. Registration or use of this project must never be represented as a guarantee that an AI agent is safe or trustworthy.
+<p align="center"><strong>Open source. Global collaboration. A safer AI ecosystem.</strong></p>
