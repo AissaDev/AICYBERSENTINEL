@@ -114,7 +114,21 @@ jobs:
           java-version: "21"
           cache: maven
       - name: Verify
-        run: mvn -B -ntp -f backend/pom.xml clean verify
+        shell: bash
+        run: |
+          for attempt in 1 2 3 4 5; do
+            status=0
+            mvn -B -ntp -U -Dmaven.wagon.http.retryHandler.count=5 -f backend/pom.xml clean verify > /tmp/maven-verify.log 2>&1 || status=$?
+            cat /tmp/maven-verify.log
+            if [ "$status" -eq 0 ]; then
+              exit 0
+            fi
+            if ! grep -q "status code: 429" /tmp/maven-verify.log || [ "$attempt" -eq 5 ]; then
+              exit "$status"
+            fi
+            echo "Maven Central rate limited the build (HTTP 429); retrying after backoff."
+            sleep $((attempt * 10))
+          done
       - name: Build container image
         run: docker build -f backend/Dockerfile -t aicybersentinel-api:ci backend
       - name: Scan container image for critical vulnerabilities

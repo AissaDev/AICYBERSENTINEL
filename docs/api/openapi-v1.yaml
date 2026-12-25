@@ -1,8 +1,8 @@
 openapi: 3.1.0
 info:
   title: AICyberSentinel Agent Registry API
-  version: 0.1.0-draft
-  description: Draft API for agent identity registration, proof of possession and security event intake.
+  version: 0.1.0-rc.1
+  description: Preview API v0.1.0-rc.1 for agent identity registration, proof of possession, signed authorization and security event intake.
 servers:
   - url: http://localhost:8080
 paths:
