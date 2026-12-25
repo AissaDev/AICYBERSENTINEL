@@ -2,7 +2,6 @@ package org.aicybersentinel.policy;
 
 import java.time.Instant;
 import java.util.UUID;
-import org.aicybersentinel.agent.Agent;
 import org.aicybersentinel.agent.AgentService;
 import org.aicybersentinel.audit.AuditService;
 import org.aicybersentinel.alert.DetectionService;
@@ -34,11 +33,11 @@ public class AgentAuthorizationService {
     public AuthorizationResponse authorize(String agentId, String timestamp, String nonce, String signature,
                                            String rawBody, AuthorizeToolRequest request) {
         String path = "/api/v1/agents/" + agentId + "/authorize";
-        Agent agent = authenticator.authenticate(agentId, timestamp, nonce, signature,
+        authenticator.authenticate(agentId, timestamp, nonce, signature,
                 "POST", path, rawBody);
         Instant evaluatedAt = Instant.now();
 
-        if (!agentService.hasGrantedCapability(agent, request.capability())) {
+        if (!agentService.hasGrantedCapability(agentId, request.capability())) {
             SecurityEvent denied = events.save(new SecurityEvent(UUID.randomUUID().toString(), agentId,
                     "TOOL_ACCESS_DENIED", evaluatedAt, "WARN", request.resourceReference(), evaluatedAt));
             detectionService.evaluate(denied);
