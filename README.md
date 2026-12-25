@@ -39,7 +39,7 @@ AICyberSentinel aims to give organizations an open, interoperable security found
 |---|---|
 | Agent identity | Know which agent is connecting and who operates it. |
 | Registration and lifecycle | Track enrollment, verification, suspension and revocation. |
-| Access control | Apply explicit, least-privilege permissions to protected operations. |
+| Access control | Apply explicit, least-privilege permissions to protected operations; declared capabilities never grant access by themselves. |
 | Security monitoring | Collect structured security signals without collecting full prompts by default. |
 | Threat detection | Apply explainable baseline rules and highlight suspicious patterns with evidence and uncertainty—not unsupported claims of intent. |
 | Audit and response | Help teams investigate events and make accountable response decisions. |
