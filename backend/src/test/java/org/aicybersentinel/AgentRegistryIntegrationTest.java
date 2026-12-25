@@ -166,6 +166,33 @@ class AgentRegistryIntegrationTest {
     }
 
     @Test
+    void revokedAgentCannotSubmitSecurityEvents() throws Exception {
+        KeyPair keyPair = newEd25519KeyPair();
+        RegistrationResponse registration = register(keyPair);
+        http.postForEntity(BASE + "/agents/" + registration.agentId() + "/verify",
+                new VerifyAgentRequest(sign(keyPair, registration.signingMessage())), AgentResponse.class);
+        grantEventCapability(registration.agentId());
+
+        HttpHeaders adminHeaders = new HttpHeaders();
+        adminHeaders.set("X-Admin-Key", "test-admin-key");
+        adminHeaders.setContentType(MediaType.APPLICATION_JSON);
+        HttpEntity<String> revoke = new HttpEntity<>("{\"status\":\"REVOKED\"}", adminHeaders);
+        ResponseEntity<AgentResponse> revoked = http.exchange(
+                BASE + "/admin/agents/" + registration.agentId() + "/status",
+                HttpMethod.PATCH, revoke, AgentResponse.class);
+        assertThat(revoked.getStatusCode()).isEqualTo(HttpStatus.OK);
+        assertThat(revoked.getBody()).isNotNull();
+        assertThat(revoked.getBody().status()).isEqualTo(AgentStatus.REVOKED);
+
+        String body = "{\"eventType\":\"TOOL_ACCESS_DENIED\",\"occurredAt\":\""
+                + Instant.now() + "\",\"severity\":\"HIGH\"}";
+        ResponseEntity<String> rejected = http.exchange(
+                BASE + "/events", HttpMethod.POST,
+                signedEventEntity(keyPair, registration.agentId(), body), String.class);
+        assertThat(rejected.getStatusCode()).isEqualTo(HttpStatus.UNAUTHORIZED);
+    }
+
+    @Test
     void rejectsInvalidProofOfPossession() throws Exception {
         KeyPair ownerKey = newEd25519KeyPair();
         KeyPair attackerKey = newEd25519KeyPair();
