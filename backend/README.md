@@ -46,8 +46,9 @@ To remove the local database volume as well, use docker compose down -v. This pe
 - List recent agent inventory: GET /api/v1/admin/agents
 - List recent alerts across agents: GET /api/v1/admin/agents/alerts
 - Submit security event: POST /api/v1/events
+- Request a signed tool authorization decision: POST /api/v1/agents/{agentId}/authorize
 
-Administrative endpoints require the X-Admin-Key header. The API returns 503 for admin operations if no key is configured. Newly registered agents receive no granted capabilities. An administrator must explicitly grant submit:security-events before an active agent can submit events; otherwise the API denies the request. To revoke every grant, send an empty array: {"grantedCapabilities":[]}.
+Administrative endpoints require the X-Admin-Key header. The API returns 503 for admin operations if no key is configured. Newly registered agents receive no granted capabilities. An administrator must explicitly grant submit:security-events before an active agent can submit events; otherwise the API denies the request. Tool calls can use the signed authorization endpoint; only explicitly granted capabilities return ALLOW, while denials are recorded as TOOL_ACCESS_DENIED events. To revoke every grant, send an empty array: {"grantedCapabilities":[]}.
 
 ## AgentShield console
 
