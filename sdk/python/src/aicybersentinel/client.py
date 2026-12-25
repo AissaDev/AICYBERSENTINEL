@@ -25,19 +25,19 @@ class AgentIdentity:
         return cls(Ed25519PrivateKey.generate())
 
     @classmethod
-    def load_pem(cls, path: str | Path) -> "AgentIdentity":
-        key = serialization.load_pem_private_key(Path(path).read_bytes(), password=None)
+    def load_pem(cls, path: str | Path, password: bytes) -> "AgentIdentity":
+        key = serialization.load_pem_private_key(Path(path).read_bytes(), password=password)
         if not isinstance(key, Ed25519PrivateKey):
             raise ValueError("The key file must contain an Ed25519 private key")
         return cls(key)
 
-    def save_pem(self, path: str | Path) -> None:
+    def save_pem(self, path: str | Path, password: bytes) -> None:
         destination = Path(path)
         destination.parent.mkdir(parents=True, exist_ok=True)
         pem = self._private_key.private_bytes(
             encoding=serialization.Encoding.PEM,
             format=serialization.PrivateFormat.PKCS8,
-            encryption_algorithm=serialization.NoEncryption(),
+            encryption_algorithm=serialization.BestAvailableEncryption(password),
         )
         destination.write_bytes(pem)
         try:
