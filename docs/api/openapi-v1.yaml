@@ -316,7 +316,7 @@ components:
       properties:
         grantedCapabilities:
           type: array
-          minItems: 1
+          description: Empty array revokes every granted capability.
           maxItems: 30
           items:
             type: string

@@ -38,19 +38,19 @@ The default PostgreSQL password in the Compose file is for local development onl
 - Verify key possession: POST /api/v1/agents/{agentId}/verify
 - Read identity metadata: GET /api/v1/agents/{agentId}
 - Change lifecycle state: PATCH /api/v1/admin/agents/{agentId}/status
-- Grant permissions: PATCH /api/v1/admin/agents/{agentId}/capabilities
+- Grant or replace permissions: PATCH /api/v1/admin/agents/{agentId}/capabilities
 - Read lifecycle audit history: GET /api/v1/admin/agents/{agentId}/audit
 - Read security event history: GET /api/v1/admin/agents/{agentId}/events
 - Read rule-based alerts: GET /api/v1/admin/agents/{agentId}/alerts
 - Submit security event: POST /api/v1/events
 
-Administrative endpoints require the X-Admin-Key header. The API returns 503 for admin operations if no key is configured. Newly registered agents receive no granted capabilities. An administrator must explicitly grant submit:security-events before an active agent can submit events; otherwise the API denies the request.
+Administrative endpoints require the X-Admin-Key header. The API returns 503 for admin operations if no key is configured. Newly registered agents receive no granted capabilities. An administrator must explicitly grant submit:security-events before an active agent can submit events; otherwise the API denies the request. To revoke every grant, send an empty array: {"grantedCapabilities":[]}.
 
 ## Registration proof
 
 The registration request includes an Ed25519 public key in Base64-encoded X.509 SubjectPublicKeyInfo format. The server creates a PENDING identity and a random, short-lived challenge. It returns a signingMessage string. The agent operator signs the exact UTF-8 bytes of that string using the corresponding private key and submits the Base64-encoded signature to the verification endpoint.
 
-The server never receives or stores the private key. A challenge is single-use and expires after the configured TTL. Registration capabilities are declarations only; they do not grant permission to perform operations. The operator reference is an opaque internal identifier and is not included in the public agent response. Use a display name suitable for public disclosure.
+The server never receives or stores the private key. A challenge is single-use and expires after the configured TTL. Verification locks the challenge row while consuming it so two concurrent requests cannot both activate the same pending registration. Registration capabilities are declarations only; they do not grant permission to perform operations. The operator reference is an opaque internal identifier and is not included in the public agent response. Use a display name suitable for public disclosure.
 
 ## Signed event request
 
@@ -71,7 +71,7 @@ The signature covers this exact UTF-8 canonical message, with one LF newline bet
     /api/v1/events
     {sha256HexOfExactRawUtf8RequestBody}
 
-The body is the exact JSON byte sequence sent on the wire. Rule-based detection evaluates high-severity reports, selected suspicious event types, and repeated access denials. Alerts are investigative signals, not proof of malicious intent. See the [v0.1 detection rules](../docs/detection/RULES.md) for thresholds and limitations. The server rejects stale timestamps, repeated nonces, invalid signatures, non-active identities, and payloads larger than 16 KiB. Keep event data minimal; prompts and model outputs are not part of the v0.1 event schema.
+The event endpoint enforces the 16 KiB limit before MVC parses the body, including requests without a Content-Length header. Rule-based detection evaluates high-severity reports, selected suspicious event types, and repeated access denials. Alerts are investigative signals, not proof of malicious intent. See the [v0.1 detection rules](../docs/detection/RULES.md) for thresholds and limitations. The server rejects stale timestamps, repeated nonces, invalid signatures, non-active identities, and oversized payloads. Keep event data minimal; prompts and model outputs are not part of the v0.1 event schema.
 
 ## Tests
 
@@ -87,4 +87,4 @@ This service is an early reference implementation. It does not provide global fe
 
 ## Retention defaults
 
-A daily UTC cleanup task removes expired proof challenges after the configured grace period, request nonces after 1 day, security events after 90 days, and audit events after 365 days. These are initial defaults, not legal retention recommendations. Override the aicybersentinel.retention.* properties to match the deployment's documented purpose and retention policy. Backup copies and database snapshots need their own retention and deletion controls.
+A daily UTC cleanup task removes expired proof challenges after the configured grace period, request nonces after 1 day, security events and their linked alerts after 90 days, and audit events after 365 days. Alert retention must not exceed the retention period for source events because each alert references its evidence event. These are initial defaults, not legal retention recommendations. Override the aicybersentinel.retention.* properties to match the deployment's documented purpose and retention policy. Backup copies and database snapshots need their own retention and deletion controls.

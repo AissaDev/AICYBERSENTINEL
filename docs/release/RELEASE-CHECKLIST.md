@@ -4,17 +4,21 @@
 
 - [ ] Agent registration and lifecycle work end to end.
 - [ ] Proof-of-possession verification uses Ed25519 and replay-resistant challenges.
+- [ ] Concurrent proof submissions cannot consume the same challenge twice.
 - [ ] Event intake authenticates active identities.
 - [ ] Authorization and policy outcomes are explicit and tested.
+- [ ] Administrators can revoke all granted capabilities.
 - [ ] Audit events are recorded and queryable.
-- [ ] Data retention and deletion behavior is documented.
+- [ ] Data retention and deletion behavior is documented and tested.
 
 ## Quality and security
 
 - [ ] Unit tests pass.
 - [ ] Integration tests pass against PostgreSQL.
 - [ ] Python SDK tests pass and verify the exact bytes signed for event submission.
-- [ ] Negative tests cover invalid signatures, replay, expiry, revoked identities, malformed data, and oversized payloads.
+- [ ] Negative tests cover invalid signatures, replay, expiry, revoked identities, malformed data, null grants and oversized request bodies.
+- [ ] Oversized event bodies are rejected before JSON parsing, including requests without Content-Length.
+- [ ] Alert records are deleted before source events and cannot outlive their evidence retention.
 - [ ] Dependency and container scanning have no unresolved critical/high findings, or exceptions are documented and accepted.
 - [ ] No secrets or personal/customer data are committed.
 - [ ] Threat model and privacy/data map are reviewed.
@@ -25,7 +29,7 @@
 - [ ] Fresh-clone build succeeds.
 - [ ] Docker Compose deployment succeeds.
 - [ ] Health/readiness endpoints behave correctly.
-- [ ] OpenAPI contract matches implementation.
+- [ ] OpenAPI contract matches implementation and has no duplicate schema keys.
 - [ ] Quick-start and configuration reference are complete.
 - [ ] Backup, restore, upgrade, and incident-response notes exist.
 
