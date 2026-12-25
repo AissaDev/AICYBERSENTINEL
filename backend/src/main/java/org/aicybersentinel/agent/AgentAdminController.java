@@ -5,6 +5,8 @@ import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
 import java.util.List;
 import org.aicybersentinel.audit.AuditEventResponse;
+import org.aicybersentinel.alert.DetectionService;
+import org.aicybersentinel.alert.SecurityAlertResponse;
 import org.aicybersentinel.audit.AuditService;
 import org.aicybersentinel.event.SecurityEventResponse;
 import org.aicybersentinel.event.SecurityEventService;
@@ -25,13 +27,15 @@ public class AgentAdminController {
     private final AgentService agentService;
     private final AuditService auditService;
     private final SecurityEventService eventService;
+    private final DetectionService detectionService;
     private final String adminApiKey;
 
     public AgentAdminController(AgentService agentService, AuditService auditService,
-                                SecurityEventService eventService, @Value("${aicybersentinel.admin.api-key:}") String adminApiKey) {
+                                SecurityEventService eventService, DetectionService detectionService, @Value("${aicybersentinel.admin.api-key:}") String adminApiKey) {
         this.agentService = agentService;
         this.auditService = auditService;
         this.eventService = eventService;
+        this.detectionService = detectionService;
         this.adminApiKey = adminApiKey;
     }
 
@@ -56,6 +60,14 @@ public class AgentAdminController {
                                               @RequestHeader("X-Admin-Key") String suppliedKey) {
         requireAdmin(suppliedKey);
         return eventService.findForAgent(agentId);
+    }
+
+    @GetMapping("/{agentId}/alerts")
+    public List<SecurityAlertResponse> alerts(@PathVariable String agentId,
+                                              @RequestHeader("X-Admin-Key") String suppliedKey) {
+        requireAdmin(suppliedKey);
+        agentService.get(agentId);
+        return detectionService.findForAgent(agentId);
     }
 
     private void requireAdmin(String suppliedKey) {
