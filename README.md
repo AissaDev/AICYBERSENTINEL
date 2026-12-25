@@ -127,3 +127,9 @@ These licenses do not grant rights to the project name, logo or trademarks.
 ---
 
 <p align="center"><strong>Open source. Global collaboration. A safer AI ecosystem.</strong></p>
+
+## Project discovery
+
+AICYBERSENTINEL is an open-source AI cybersecurity and threat-monitoring project exploring detection, analysis and reporting of suspicious activity in AI-enabled environments. It focuses on security observability, agent and model risk signals, threat intelligence workflows and explainable alerts. Project capabilities and maturity should be assessed from the implemented modules and tests; it should not be treated as a certified intrusion detection or prevention system.
+
+<!-- search-discovery-summary -->
