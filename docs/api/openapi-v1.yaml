@@ -137,6 +137,28 @@ paths:
           description: Invalid administrative credential
         '503':
           description: Administrative API is not configured
+  /api/v1/admin/agents/{agentId}/alerts:
+    get:
+      summary: Read rule-based security alerts for an agent
+      operationId: getAgentSecurityAlerts
+      parameters:
+        - $ref: '#/components/parameters/AgentId'
+        - $ref: '#/components/parameters/AdminKey'
+      responses:
+        '200':
+          description: Up to 100 most recent alerts with rule identifiers and event evidence references
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/SecurityAlert'
+        '401':
+          description: Invalid administrative credential
+        '404':
+          description: Agent not found
+        '503':
+          description: Administrative API is not configured
   /api/v1/events:
     post:
       summary: Submit a signed security event
@@ -331,5 +353,46 @@ components:
           format: date-time
     AuditEvent:
       type: object
-      description: Lifecycle audit record. Fields reflect the current audit response contract.
-      additionalProperties: true
+      required: [id, agentId, action, actorType, occurredAt]
+      properties:
+        id:
+          type: string
+          format: uuid
+        agentId:
+          type: string
+          format: uuid
+        action:
+          type: string
+        actorType:
+          type: string
+        occurredAt:
+          type: string
+          format: date-time
+    SecurityAlert:
+      type: object
+      required: [id, agentId, ruleId, severity, title, description, evidenceEventId, status, createdAt]
+      properties:
+        id:
+          type: string
+          format: uuid
+        agentId:
+          type: string
+          format: uuid
+        ruleId:
+          type: string
+        severity:
+          type: string
+          enum: [HIGH, CRITICAL]
+        title:
+          type: string
+        description:
+          type: string
+        evidenceEventId:
+          type: string
+          format: uuid
+        status:
+          type: string
+          enum: [OPEN]
+        createdAt:
+          type: string
+          format: date-time
