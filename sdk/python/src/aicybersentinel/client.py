@@ -116,7 +116,7 @@ class AgentClient:
         nonce = base64.urlsafe_b64encode(os.urandom(24)).decode("ascii").rstrip("=")
         path = f"/api/v1/agents/{agent_id}/authorize"
         body_digest = hashlib.sha256(raw_body).hexdigest()
-        canonical = "\\n".join(
+        canonical = "\n".join(
             [
                 "AICyberSentinel-Request-v1",
                 agent_id,
