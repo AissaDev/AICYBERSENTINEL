@@ -93,6 +93,12 @@ class AgentRegistryIntegrationTest {
         assertThat(history.getStatusCode()).isEqualTo(HttpStatus.OK);
         assertThat(history.getBody()).contains("TOOL_ACCESS_DENIED");
 
+        ResponseEntity<String> alerts = http.exchange(
+                BASE + "/admin/agents/" + registration.agentId() + "/alerts",
+                HttpMethod.GET, new HttpEntity<>(adminHeaders), String.class);
+        assertThat(alerts.getStatusCode()).isEqualTo(HttpStatus.OK);
+        assertThat(alerts.getBody()).contains("HIGH_SEVERITY_EVENT", "TOOL_ACCESS_DENIED");
+
         ResponseEntity<String> replay = http.exchange(
                 BASE + "/events", HttpMethod.POST, entity, String.class);
         assertThat(replay.getStatusCode()).isEqualTo(HttpStatus.UNAUTHORIZED);
