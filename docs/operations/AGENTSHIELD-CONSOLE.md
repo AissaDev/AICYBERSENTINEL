@@ -5,7 +5,7 @@
 ## Open the console
 
 1. Start the local stack using the instructions in [backend/README.md](../../backend/README.md).
-2. Open http://localhost:8080/ in your browser.
+2. Open <http://localhost:8080/> in your browser.
 3. Enter the administrator API key configured as `AICYSENTINEL_ADMIN_API_KEY`.
 4. Select **Connect** to load the latest agent inventory and security alerts.
 5. Use **Refresh** to request updated data or **Disconnect** to clear the key from the page's memory.
