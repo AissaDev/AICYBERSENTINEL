@@ -147,7 +147,7 @@ def test_authorize_signature_covers_exact_body_and_path():
         "resourceReference": "tool:demo-catalog",
     }
     headers = request["headers"]
-    canonical = "\\n".join([
+    canonical = "\n".join([
         "AICyberSentinel-Request-v1",
         "agent-123",
         headers["X-Agent-Timestamp"],
