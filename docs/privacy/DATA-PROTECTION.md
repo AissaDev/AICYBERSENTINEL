@@ -24,7 +24,8 @@ AICyberSentinel should help organizations protect systems without becoming an un
 - Do not log authorization headers, private keys, tokens, prompts, model outputs, or raw request bodies by default.
 - Enforce TLS at deployment boundaries; document reverse-proxy requirements.
 - Restrict database credentials and administrative access.
-- Provide configurable retention and deletion procedures for event data; initial defaults are 90 days for security events, 1 day for request nonces, 1 day after challenge expiry, and 365 days for audit events and alerts.
+- Provide configurable retention and deletion procedures for event data; initial defaults are 90 days for security events and linked alerts, 1 day for request nonces, 1 day after challenge expiry, and 365 days for audit events.
+- Delete alerts before their source events so evidence references do not prevent event retention cleanup.
 - Treat backups and database snapshots under a separate documented retention policy.
 - Use pseudonymous identifiers where practical.
 - Document what is collected, why, where it is stored, who can access it, and how long it is retained.
