@@ -58,7 +58,7 @@ The console is a minimal, read-only operator interface served by the same backen
 
 The registration request includes an Ed25519 public key in Base64-encoded X.509 SubjectPublicKeyInfo format. The server creates a PENDING identity and a random, short-lived challenge. It returns a signingMessage string. The agent operator signs the exact UTF-8 bytes of that string using the corresponding private key and submits the Base64-encoded signature to the verification endpoint.
 
-The server never receives or stores the private key. A challenge is single-use and expires after the configured TTL. Verification locks the challenge row while consuming it so two concurrent requests cannot both activate the same pending registration. Registration capabilities are declarations only; they do not grant permission to perform operations. The operator reference is an opaque internal identifier and is not included in the public agent response. Use a display name suitable for public disclosure.
+The server never receives or stores the private key. A challenge is single-use and expires after the configured TTL. Verification locks the challenge row while consuming it so two concurrent requests cannot both activate the same pending registration. Registration capabilities are declarations only; they do not grant permission to perform operations. The operator reference is an opaque, self-declared internal identifier and is not included in the public agent response. Proof of possession verifies control of the private key corresponding to the registered public key; it does not independently verify the legal identity of the operator, model provenance or the agent's safety. Use a display name suitable for public disclosure.
 
 ## Signed event request
 
