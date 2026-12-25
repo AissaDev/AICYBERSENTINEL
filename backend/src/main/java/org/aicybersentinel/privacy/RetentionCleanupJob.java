@@ -34,7 +34,14 @@ public class RetentionCleanupJob {
             @Value("${aicybersentinel.retention.request-nonces-days:1}") long nonceRetentionDays,
             @Value("${aicybersentinel.retention.challenges-days:1}") long challengeRetentionDays,
             @Value("${aicybersentinel.retention.audit-events-days:365}") long auditRetentionDays,
-            @Value("${aicybersentinel.retention.alerts-days:365}") long alertRetentionDays) {
+            @Value("${aicybersentinel.retention.alerts-days:90}") long alertRetentionDays) {
+        if (eventRetentionDays < 1 || nonceRetentionDays < 1 || challengeRetentionDays < 1
+                || auditRetentionDays < 1 || alertRetentionDays < 1) {
+            throw new IllegalArgumentException("Retention periods must be at least one day");
+        }
+        if (alertRetentionDays > eventRetentionDays) {
+            throw new IllegalArgumentException("Alert retention must not exceed security-event evidence retention");
+        }
         this.challenges = challenges;
         this.nonces = nonces;
         this.events = events;
@@ -53,8 +60,9 @@ public class RetentionCleanupJob {
         Instant now = Instant.now();
         challenges.deleteByExpiresAtBefore(now.minusSeconds(challengeRetentionDays * 86400));
         nonces.deleteByCreatedAtBefore(now.minusSeconds(nonceRetentionDays * 86400));
+        // Alerts reference their source events, so remove expired alerts first.
+        alerts.deleteByCreatedAtBefore(now.minusSeconds(alertRetentionDays * 86400));
         events.deleteByReceivedAtBefore(now.minusSeconds(eventRetentionDays * 86400));
         auditEvents.deleteByOccurredAtBefore(now.minusSeconds(auditRetentionDays * 86400));
-        alerts.deleteByCreatedAtBefore(now.minusSeconds(alertRetentionDays * 86400));
     }
 }
