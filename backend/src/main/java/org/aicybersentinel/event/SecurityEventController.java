@@ -1,6 +1,6 @@
 package org.aicybersentinel.event;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.json.JsonMapper;
 import java.nio.charset.StandardCharsets;
 import org.aicybersentinel.common.ApiException;
 import org.springframework.http.HttpStatus;
@@ -15,9 +15,9 @@ import org.springframework.web.bind.annotation.RestController;
 @RequestMapping("/api/v1/events")
 public class SecurityEventController {
     private final SecurityEventService eventService;
-    private final ObjectMapper objectMapper;
+    private final JsonMapper objectMapper;
 
-    public SecurityEventController(SecurityEventService eventService, ObjectMapper objectMapper) {
+    public SecurityEventController(SecurityEventService eventService, JsonMapper objectMapper) {
         this.eventService = eventService;
         this.objectMapper = objectMapper;
     }

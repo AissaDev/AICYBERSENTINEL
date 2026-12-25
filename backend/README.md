@@ -1,6 +1,6 @@
 # Agent Registry Backend
 
-The v0.1 reference backend is a Java 21 / Spring Boot service. A companion [Python agent SDK](../sdk/python/README.md) implements the client-side key and request-signing contract. It provides agent registration, Ed25519 proof of possession, lifecycle administration, signed security-event intake and queryable audit history.
+The v0.1 reference backend is a Java 21 / Spring Boot 4.2 service using Spring Framework 7 and Jackson 3. A companion [Python agent SDK](../sdk/python/README.md) implements the client-side key and request-signing contract. It provides agent registration, Ed25519 proof of possession, lifecycle administration, signed security-event intake and queryable audit history.
 
 ## Requirements
 

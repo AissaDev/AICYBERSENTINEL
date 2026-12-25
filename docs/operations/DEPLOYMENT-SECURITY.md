@@ -33,6 +33,10 @@ Before exposing the service to other machines:
 - Declared capabilities are metadata. An administrator must explicitly grant a capability before a protected operation is permitted.
 - Alerts reference source events. Alert retention is constrained not to outlive the evidence retention period.
 
+## Continuous security checks
+
+The repository runs CodeQL analysis for Java and Python, dependency review on pull requests, Trivy filesystem reporting, and a critical-vulnerability gate for the backend container image. See the [continuous scanning guide](CONTINUOUS-SECURITY-SCANNING.md). These checks reduce risk but do not replace manual review, penetration testing or an independent security assessment.
+
 ## Residual limitations
 
 The current preview does not provide a production gateway, distributed rate limiting, enterprise identity management, global federation, complete traffic inspection, automated containment or a GDPR compliance guarantee. It should be deployed as one control within a broader security architecture, never as the only protection.

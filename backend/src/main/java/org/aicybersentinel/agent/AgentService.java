@@ -1,8 +1,8 @@
 package org.aicybersentinel.agent;
 
-import com.fasterxml.jackson.core.JsonProcessingException;
-import com.fasterxml.jackson.core.type.TypeReference;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.core.JacksonException;
+import tools.jackson.core.type.TypeReference;
+import tools.jackson.databind.json.JsonMapper;
 import java.nio.charset.StandardCharsets;
 import java.security.KeyFactory;
 import java.security.PublicKey;
@@ -25,13 +25,13 @@ public class AgentService {
     private static final String SIGNING_PREFIX = "AICyberSentinel-Agent-Proof-v1";
     private final AgentRepository agents;
     private final AgentChallengeRepository challenges;
-    private final ObjectMapper objectMapper;
+    private final JsonMapper objectMapper;
     private final AuditService auditService;
     private final SecureRandom secureRandom = new SecureRandom();
     private final long challengeTtlSeconds;
 
     public AgentService(AgentRepository agents, AgentChallengeRepository challenges,
-                        ObjectMapper objectMapper, AuditService auditService,
+                        JsonMapper objectMapper, AuditService auditService,
                         @Value("${aicybersentinel.challenge.ttl-seconds:300}") long challengeTtlSeconds) {
         this.agents = agents;
         this.challenges = challenges;
@@ -165,7 +165,7 @@ public class AgentService {
     private String writeCapabilities(List<String> capabilities) {
         try {
             return objectMapper.writeValueAsString(capabilities);
-        } catch (JsonProcessingException exception) {
+        } catch (JacksonException exception) {
             throw new IllegalStateException("Unable to serialize capabilities", exception);
         }
     }
