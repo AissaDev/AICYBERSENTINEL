@@ -6,8 +6,6 @@ services:
       POSTGRES_DB: aicybersentinel
       POSTGRES_USER: aicybersentinel
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-local-development-only}
-    ports:
-      - "5432:5432"
     volumes:
       - aicybersentinel-postgres-data:/var/lib/postgresql/data
     healthcheck:
@@ -15,6 +13,22 @@ services:
       interval: 5s
       timeout: 3s
       retries: 10
+    restart: unless-stopped
+
+  api:
+    build:
+      context: ./backend
+    container_name: aicybersentinel-api
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/aicybersentinel
+      SPRING_DATASOURCE_USERNAME: aicybersentinel
+      SPRING_DATASOURCE_PASSWORD: ${POSTGRES_PASSWORD:-local-development-only}
+      AICYSENTINEL_ADMIN_API_KEY: ${AICYSENTINEL_ADMIN_API_KEY:?Set AICYSENTINEL_ADMIN_API_KEY before starting}
+    ports:
+      - "8080:8080"
     restart: unless-stopped
 
 volumes:
