@@ -1,0 +1,61 @@
+# AICyberSentinel Python SDK
+
+The Python SDK provides Ed25519 identity management, registration proof-of-possession and signed security-event submission for the v0.1 API.
+
+## Install
+
+From this directory:
+
+    python -m pip install .
+
+For development and tests:
+
+    python -m pip install -e ".[test]"
+    pytest
+
+## Register an agent
+
+    from aicybersentinel import AgentClient, AgentIdentity
+
+    client = AgentClient("http://localhost:8080")
+    identity = AgentIdentity.generate()
+    identity.save_pem("./secrets/agent-ed25519.pem")
+
+    registration = client.register(
+        identity=identity,
+        display_name="Inventory assistant",
+        operator_reference="org-example-inventory",
+        declared_capabilities=["read:inventory", "submit:security-events"],
+    )
+
+    agent_id = registration["agentId"]
+    client.verify(agent_id, identity, registration["signingMessage"])
+
+The private key is generated locally and is never sent to the registry. Protect the PEM file as a secret and do not commit it to source control. For stronger protection, use an operating-system key store or managed key service.
+
+## Administrator grant
+
+Declared capabilities are descriptive metadata, not permissions. An administrator must explicitly grant submit:security-events through the protected admin API before this agent can submit events. See the [backend administration guide](../../backend/README.md).
+
+## Submit a security event
+
+    from datetime import datetime, timezone
+
+    result = client.submit_event(
+        agent_id=agent_id,
+        identity=identity,
+        event_type="TOOL_ACCESS_DENIED",
+        occurred_at=datetime.now(timezone.utc),
+        severity="HIGH",
+        resource_reference="tool:inventory-export",
+    )
+
+The SDK signs the exact UTF-8 JSON bytes sent over the wire, including a timestamp, one-time nonce, HTTP method, path and SHA-256 body digest. The server rejects stale timestamps and replayed nonces.
+
+## Privacy and operational notes
+
+- Use opaque operator and resource references; never put personal data, prompts, secrets or customer content in public metadata.
+- Event submissions should contain security metadata only. The v0.1 event contract does not need prompts or model outputs.
+- Configure TLS and a suitable timeout in production.
+- The SDK does not implement retries for signed event submissions because retrying with the same nonce would be rejected. Create a fresh request and signature for a retry.
+- The SDK is an early preview and does not guarantee that an agent is safe or that an organization is GDPR compliant.
