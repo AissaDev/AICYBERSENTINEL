@@ -18,7 +18,7 @@
 ## AgentShield dashboard — product vision
 
 <p align="center">
-  <img src="https://raw.githubusercontent.com/AissaDev/AICYBERSENTINEL/main/docs/assets/agentshield-dashboard.webp" alt="AICyberSentinel dashboard concept showing discovered AI agents, agent topology, health and risk states, monitoring and data flows" width="100%" />
+  <img src="https://raw.githubusercontent.com/AissaDev/AICYBERSENTINEL/main/docs/assets/agentshield-dashboard.svg" alt="AICyberSentinel AgentShield dashboard concept showing discovered AI agents, topology, health and risk states, and monitoring" width="100%" />
 </p>
 
 <p align="center"><em>Conceptual interface. Agent names, health indicators, traffic values and topology are illustrative mock data, not live telemetry or a claim that every capability is implemented.</em></p>
