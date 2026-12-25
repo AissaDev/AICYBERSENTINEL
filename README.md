@@ -38,6 +38,7 @@ AICyberSentinel aims to give organizations an open, interoperable security found
 | Capability | Purpose |
 |---|---|
 | Agent identity | Know which agent is connecting and who operates it. |
+| Agent SDK | Integrate Python agents using local Ed25519 keys and signed security-event requests. |
 | Registration and lifecycle | Track enrollment, verification, suspension and revocation. |
 | Access control | Apply explicit, least-privilege permissions to protected operations; declared capabilities never grant access by themselves. |
 | Security monitoring | Collect structured security signals without collecting full prompts by default. |
@@ -47,9 +48,9 @@ AICyberSentinel aims to give organizations an open, interoperable security found
 
 ## First milestone: v0.1.0
 
-The first public preview is intentionally focused. It will target a self-hostable agent registry, cryptographic proof of key possession, a structured security-event intake API, a testable policy baseline, explainable detection alerts, audit records, PostgreSQL persistence and automated tests.
+The first public preview is intentionally focused. It will target a self-hostable agent registry, cryptographic proof of key possession, a structured security-event intake API, a testable policy baseline, explainable detection alerts, a Python agent SDK, audit records, PostgreSQL persistence and automated tests.
 
-See the [detection rules](docs/detection/RULES.md), [v0.1.0 scope](docs/product/V0.1-SCOPE.md), [implementation architecture](docs/architecture/DECISIONS-V0.1.md), [release checklist](docs/release/RELEASE-CHECKLIST.md) and [backend quick start](backend/README.md).
+See the [Python SDK](sdk/python/README.md), [detection rules](docs/detection/RULES.md), [v0.1.0 scope](docs/product/V0.1-SCOPE.md), [implementation architecture](docs/architecture/DECISIONS-V0.1.md), [release checklist](docs/release/RELEASE-CHECKLIST.md) and [backend quick start](backend/README.md).
 
 ## Privacy and GDPR
 
@@ -80,6 +81,7 @@ We welcome security reviews, threat-model feedback, protocol proposals, document
 - [Architecture overview](docs/architecture/overview.md)
 - [Threat model](docs/threat-model/README.md)
 - [Data protection baseline](docs/privacy/DATA-PROTECTION.md)
+- [Python agent SDK](sdk/python/README.md)
 - [Roadmap](ROADMAP.md)
 - [Governance](GOVERNANCE.md)
 
