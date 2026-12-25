@@ -125,6 +125,8 @@ def test_encrypted_private_key_round_trip(tmp_path):
 def test_authorize_signature_covers_exact_body_and_path():
     identity = AgentIdentity.generate()
     session = FakeSession(FakeResponse({
+        "agentId": "agent-123",
+        "capability": "tools:demo:read",
         "decision": "ALLOW",
         "reason": "CAPABILITY_GRANTED",
     }))
@@ -165,7 +167,8 @@ def test_gateway_invokes_tool_only_when_policy_allows():
 
     class AllowClient:
         def authorize(self, *args, **kwargs):
-            return {"decision": "ALLOW", "reason": "CAPABILITY_GRANTED"}
+            return {"agentId": "agent-123", "capability": "tools:demo:read",
+                    "decision": "ALLOW", "reason": "CAPABILITY_GRANTED"}
 
     calls = []
     gateway = AgentGateway(AllowClient(), "agent-123", AgentIdentity.generate())
@@ -181,12 +184,38 @@ def test_gateway_invokes_tool_only_when_policy_allows():
     assert calls == ["called"]
 
 
+def test_gateway_rejects_mismatched_policy_response():
+    from aicybersentinel import AgentGateway
+
+    class MismatchedClient:
+        def authorize(self, *args, **kwargs):
+            return {
+                "agentId": "another-agent",
+                "capability": "tools:demo:read",
+                "decision": "ALLOW",
+                "reason": "CAPABILITY_GRANTED",
+            }
+
+    calls = []
+    gateway = AgentGateway(MismatchedClient(), "agent-123", AgentIdentity.generate())
+
+    with pytest.raises(PermissionError, match="POLICY_RESPONSE_MISMATCH"):
+        gateway.invoke(
+            "tools:demo:read",
+            "tool:demo-catalog",
+            lambda: calls.append("must-not-run"),
+        )
+
+    assert calls == []
+
+
 def test_gateway_never_invokes_tool_when_policy_denies():
     from aicybersentinel import AgentGateway
 
     class DenyClient:
         def authorize(self, *args, **kwargs):
-            return {"decision": "DENY", "reason": "CAPABILITY_NOT_GRANTED"}
+            return {"agentId": "agent-123", "capability": "tools:demo:write",
+                    "decision": "DENY", "reason": "CAPABILITY_NOT_GRANTED"}
 
     calls = []
     gateway = AgentGateway(DenyClient(), "agent-123", AgentIdentity.generate())
