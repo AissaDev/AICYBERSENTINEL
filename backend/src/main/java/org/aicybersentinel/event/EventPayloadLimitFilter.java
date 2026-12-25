@@ -28,8 +28,11 @@ public class EventPayloadLimitFilter extends OncePerRequestFilter {
 
     @Override
     protected boolean shouldNotFilter(HttpServletRequest request) {
+        String requestUri = request.getRequestURI();
+        String contextPath = request.getContextPath();
+        String path = requestUri.substring(contextPath.length());
         return !"POST".equalsIgnoreCase(request.getMethod())
-                || !"/api/v1/events".equals(request.getServletPath());
+                || !"/api/v1/events".equals(path);
     }
 
     @Override
