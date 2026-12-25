@@ -26,6 +26,9 @@ public class Agent {
     @Column(name = "capabilities_json", nullable = false, columnDefinition = "text")
     private String capabilitiesJson;
 
+    @Column(name = "granted_capabilities_json", nullable = false, columnDefinition = "text")
+    private String grantedCapabilitiesJson;
+
     @Enumerated(EnumType.STRING)
     @Column(nullable = false, length = 20)
     private AgentStatus status;
@@ -43,6 +46,7 @@ public class Agent {
         this.operatorReference = operatorReference;
         this.publicKeyBase64 = publicKeyBase64;
         this.capabilitiesJson = capabilitiesJson;
+        this.grantedCapabilitiesJson = "[]";
         this.status = AgentStatus.PENDING;
         this.createdAt = createdAt;
     }
@@ -52,6 +56,8 @@ public class Agent {
     public String getOperatorReference() { return operatorReference; }
     public String getPublicKeyBase64() { return publicKeyBase64; }
     public String getCapabilitiesJson() { return capabilitiesJson; }
+    public String getGrantedCapabilitiesJson() { return grantedCapabilitiesJson; }
+    public void setGrantedCapabilitiesJson(String grantedCapabilitiesJson) { this.grantedCapabilitiesJson = grantedCapabilitiesJson; }
     public AgentStatus getStatus() { return status; }
     public Instant getCreatedAt() { return createdAt; }
     public void activate() { this.status = AgentStatus.ACTIVE; }

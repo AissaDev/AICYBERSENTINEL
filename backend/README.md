@@ -38,18 +38,19 @@ The default PostgreSQL password in the Compose file is for local development onl
 - Verify key possession: POST /api/v1/agents/{agentId}/verify
 - Read identity metadata: GET /api/v1/agents/{agentId}
 - Change lifecycle state: PATCH /api/v1/admin/agents/{agentId}/status
+- Grant permissions: PATCH /api/v1/admin/agents/{agentId}/capabilities
 - Read lifecycle audit history: GET /api/v1/admin/agents/{agentId}/audit
 - Read security event history: GET /api/v1/admin/agents/{agentId}/events
 - Read rule-based alerts: GET /api/v1/admin/agents/{agentId}/alerts
 - Submit security event: POST /api/v1/events
 
-Administrative endpoints require the X-Admin-Key header. The API returns 503 for admin operations if no key is configured.
+Administrative endpoints require the X-Admin-Key header. The API returns 503 for admin operations if no key is configured. Newly registered agents receive no granted capabilities. An administrator must explicitly grant submit:security-events before an active agent can submit events; otherwise the API denies the request.
 
 ## Registration proof
 
 The registration request includes an Ed25519 public key in Base64-encoded X.509 SubjectPublicKeyInfo format. The server creates a PENDING identity and a random, short-lived challenge. It returns a signingMessage string. The agent operator signs the exact UTF-8 bytes of that string using the corresponding private key and submits the Base64-encoded signature to the verification endpoint.
 
-The server never receives or stores the private key. A challenge is single-use and expires after the configured TTL. The operator reference is an opaque internal identifier and is not included in the public agent response. Use a display name suitable for public disclosure.
+The server never receives or stores the private key. A challenge is single-use and expires after the configured TTL. Registration capabilities are declarations only; they do not grant permission to perform operations. The operator reference is an opaque internal identifier and is not included in the public agent response. Use a display name suitable for public disclosure.
 
 ## Signed event request
 

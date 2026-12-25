@@ -79,6 +79,11 @@ class AgentRegistryIntegrationTest {
         headers.set("X-Agent-Signature", sign(keyPair, canonical));
         HttpEntity<String> entity = new HttpEntity<>(body, headers);
 
+        ResponseEntity<String> deniedByDefault = http.exchange(
+                BASE + "/events", HttpMethod.POST, entity, String.class);
+        assertThat(deniedByDefault.getStatusCode()).isEqualTo(HttpStatus.FORBIDDEN);
+
+        grantEventCapability(registration.agentId());
         ResponseEntity<SecurityEventResponse> accepted = http.exchange(
                 BASE + "/events", HttpMethod.POST, entity, SecurityEventResponse.class);
         assertThat(accepted.getStatusCode()).isEqualTo(HttpStatus.OK);
@@ -124,6 +129,7 @@ class AgentRegistryIntegrationTest {
         RegistrationResponse registration = register(keyPair);
         http.postForEntity(BASE + "/agents/" + registration.agentId() + "/verify",
                 new VerifyAgentRequest(sign(keyPair, registration.signingMessage())), AgentResponse.class);
+        grantEventCapability(registration.agentId());
 
         HttpHeaders adminHeaders = new HttpHeaders();
         adminHeaders.set("X-Admin-Key", "test-admin-key");
@@ -143,7 +149,7 @@ class AgentRegistryIntegrationTest {
                 BASE + "/admin/agents/" + registration.agentId() + "/audit",
                 HttpMethod.GET, new HttpEntity<>(auditHeaders), String.class);
         assertThat(audit.getStatusCode()).isEqualTo(HttpStatus.OK);
-        assertThat(audit.getBody()).contains("AGENT_REGISTERED", "AGENT_VERIFIED", "AGENT_SUSPENDED");
+        assertThat(audit.getBody()).contains("AGENT_REGISTERED", "AGENT_VERIFIED", "AGENT_CAPABILITIES_UPDATED", "AGENT_SUSPENDED");
 
         String body = "{\"eventType\":\"TOOL_ACCESS_DENIED\",\"occurredAt\":\""
                 + Instant.now() + "\",\"severity\":\"HIGH\"}";
@@ -162,6 +168,18 @@ class AgentRegistryIntegrationTest {
         ResponseEntity<String> rejected = http.exchange(BASE + "/events", HttpMethod.POST,
                 new HttpEntity<>(body, eventHeaders), String.class);
         assertThat(rejected.getStatusCode()).isEqualTo(HttpStatus.UNAUTHORIZED);
+    }
+
+    private void grantEventCapability(String agentId) {
+        HttpHeaders headers = new HttpHeaders();
+        headers.set("X-Admin-Key", "test-admin-key");
+        headers.setContentType(MediaType.APPLICATION_JSON);
+        HttpEntity<String> request = new HttpEntity<>(
+                "{\"grantedCapabilities\":[\"submit:security-events\"]}", headers);
+        ResponseEntity<String> response = http.exchange(
+                BASE + "/admin/agents/" + agentId + "/capabilities",
+                HttpMethod.PATCH, request, String.class);
+        assertThat(response.getStatusCode()).isEqualTo(HttpStatus.OK);
     }
 
     private RegistrationResponse register(KeyPair keyPair) {
