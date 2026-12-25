@@ -49,18 +49,17 @@ This preview is a starting control, not a complete cyber-defence platform.
 
 Do not expose the local Compose stack directly to the internet. Follow the [deployment security baseline](../operations/DEPLOYMENT-SECURITY.md) before any shared deployment.
 
-## Validation expected for this candidate
+## Validation completed on the main candidate
 
-The release candidate is intended to pass:
+The merged candidate commit `3606884c6bce29ffaa8a79237fd82c8dbc14201c` passed all five GitHub Actions workflows:
 
-- Java 21 / Spring Boot backend unit and integration tests.
-- PostgreSQL migration and concurrent proof-of-possession tests.
-- Python SDK signature, authorization and gateway tests.
-- Docker Compose end-to-end demo.
-- OpenAPI semantic lint and Markdown quality checks.
-- CodeQL analysis and Trivy source/container scans.
+- [Backend CI](https://github.com/AissaDev/AICYBERSENTINEL/actions/runs/51831984018) — Java 21 tests, PostgreSQL integration, Docker image build, critical-container scan and Compose validation.
+- [Python SDK CI](https://github.com/AissaDev/AICYBERSENTINEL/actions/runs/51831984074) — SDK tests and example compilation.
+- [Documentation checks](https://github.com/AissaDev/AICYBERSENTINEL/actions/runs/51831984058) — OpenAPI YAML, Redocly semantic lint and Markdown lint.
+- [CodeQL Security Analysis](https://github.com/AissaDev/AICYBERSENTINEL/actions/runs/51831984036) — Python and Java analysis.
+- [Dependency and Filesystem Security](https://github.com/AissaDev/AICYBERSENTINEL/actions/runs/51831984042) — Trivy source and dependency scan.
 
-The exact result for the candidate commit is visible in [GitHub Actions](https://github.com/AissaDev/AICYBERSENTINEL/actions). A passing pipeline is necessary but does not replace independent security review or operational acceptance testing.
+A passing pipeline is necessary but does not replace independent security review, secret/history review, browser-level acceptance testing, backup/restore drills or operational acceptance testing.
 
 ## Visual overview
 

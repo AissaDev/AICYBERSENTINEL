@@ -49,7 +49,7 @@ A checked item means the implementation or documentation exists and has passed t
 
 ## Release
 
-- [ ] CI is green on the exact final release-candidate commit after all changes are merged.
+- [x] CI is green on the exact final release-candidate main commit `3606884c6bce29ffaa8a79237fd82c8dbc14201c`; backend, Python SDK, documentation, CodeQL and Trivy workflows all passed.
 - [x] Runtime, SDK, API and Docker artifact versions are aligned to v0.1.0-rc.1.
 - [ ] Final v0.1.0 release tag and checksums are generated after project-owner approval.
 - [ ] Release artifacts and checksums are generated.
