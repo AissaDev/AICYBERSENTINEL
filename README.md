@@ -76,6 +76,8 @@ The first public preview includes a self-hostable agent registry, cryptographic 
 - [Backend quick start](backend/README.md)
 - [AgentShield console guide](docs/operations/AGENTSHIELD-CONSOLE.md)
 - [Deployment security baseline](docs/operations/DEPLOYMENT-SECURITY.md)
+- [Operations runbook: backup, restore, upgrades and incidents](docs/operations/OPERATIONS-RUNBOOK.md)
+- [v0.1.0 preview candidate release notes](docs/release/RELEASE-NOTES-v0.1.0-preview.md)
 - [Continuous security scanning](docs/operations/CONTINUOUS-SECURITY-SCANNING.md)
 
 ## Privacy and GDPR

@@ -22,6 +22,12 @@ logs/
 *.p12
 *.pfx
 secrets/
+
+# Database backups and exports
+backups/
+*.dump
+*.backup
+*.sql.gz
 .local-demo/
 
 # Build outputs

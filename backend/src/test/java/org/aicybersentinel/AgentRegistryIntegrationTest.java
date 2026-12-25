@@ -12,6 +12,11 @@ import java.util.Base64;
 import java.util.HexFormat;
 import java.util.List;
 import java.util.UUID;
+import java.util.concurrent.CountDownLatch;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+import java.util.concurrent.Future;
+import java.util.concurrent.TimeUnit;
 import org.aicybersentinel.agent.AgentResponse;
 import org.aicybersentinel.agent.AgentStatus;
 import org.aicybersentinel.agent.RegisterAgentRequest;
@@ -126,6 +131,65 @@ class AgentRegistryIntegrationTest {
         ResponseEntity<String> replay = http.exchange(
                 BASE + "/events", HttpMethod.POST, acceptedEntity, String.class);
         assertThat(replay.getStatusCode()).isEqualTo(HttpStatus.UNAUTHORIZED);
+    }
+
+    @Test
+    void concurrentProofSubmissionsCanConsumeAChallengeOnlyOnce() throws Exception {
+        KeyPair keyPair = newEd25519KeyPair();
+        RegistrationResponse registration = register(keyPair);
+        VerifyAgentRequest request = new VerifyAgentRequest(sign(keyPair, registration.signingMessage()));
+
+        ExecutorService executor = Executors.newFixedThreadPool(2);
+        CountDownLatch ready = new CountDownLatch(2);
+        CountDownLatch start = new CountDownLatch(1);
+        try {
+            var verifyCall = (java.util.concurrent.Callable<org.springframework.http.HttpStatusCode>) () -> {
+                ready.countDown();
+                if (!start.await(5, TimeUnit.SECONDS)) {
+                    throw new IllegalStateException("Concurrent verification did not start");
+                }
+                return http.postForEntity(
+                        BASE + "/agents/" + registration.agentId() + "/verify",
+                        request, String.class).getStatusCode();
+            };
+
+            Future<org.springframework.http.HttpStatusCode> first = executor.submit(verifyCall);
+            Future<org.springframework.http.HttpStatusCode> second = executor.submit(verifyCall);
+            assertThat(ready.await(5, TimeUnit.SECONDS)).isTrue();
+            start.countDown();
+
+            assertThat(List.of(first.get(10, TimeUnit.SECONDS), second.get(10, TimeUnit.SECONDS)))
+                    .containsExactlyInAnyOrder(HttpStatus.OK, HttpStatus.CONFLICT);
+        } finally {
+            executor.shutdownNow();
+        }
+    }
+
+    @Test
+    void revokedAgentCannotSubmitSecurityEvents() throws Exception {
+        KeyPair keyPair = newEd25519KeyPair();
+        RegistrationResponse registration = register(keyPair);
+        http.postForEntity(BASE + "/agents/" + registration.agentId() + "/verify",
+                new VerifyAgentRequest(sign(keyPair, registration.signingMessage())), AgentResponse.class);
+        grantEventCapability(registration.agentId());
+
+        HttpHeaders adminHeaders = new HttpHeaders();
+        adminHeaders.set("X-Admin-Key", "test-admin-key");
+        adminHeaders.setContentType(MediaType.APPLICATION_JSON);
+        HttpEntity<String> revoke = new HttpEntity<>("{\"status\":\"REVOKED\"}", adminHeaders);
+        ResponseEntity<AgentResponse> revoked = http.exchange(
+                BASE + "/admin/agents/" + registration.agentId() + "/status",
+                HttpMethod.PATCH, revoke, AgentResponse.class);
+        assertThat(revoked.getStatusCode()).isEqualTo(HttpStatus.OK);
+        assertThat(revoked.getBody()).isNotNull();
+        assertThat(revoked.getBody().status()).isEqualTo(AgentStatus.REVOKED);
+
+        String body = "{\"eventType\":\"TOOL_ACCESS_DENIED\",\"occurredAt\":\""
+                + Instant.now() + "\",\"severity\":\"HIGH\"}";
+        ResponseEntity<String> rejected = http.exchange(
+                BASE + "/events", HttpMethod.POST,
+                signedEventEntity(keyPair, registration.agentId(), body), String.class);
+        assertThat(rejected.getStatusCode()).isEqualTo(HttpStatus.UNAUTHORIZED);
     }
 
     @Test

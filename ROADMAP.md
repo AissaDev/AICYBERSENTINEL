@@ -1,51 +1,57 @@
 # Roadmap
 
-This roadmap is directional. Priorities may change as the threat model and community feedback mature. A milestone is not complete merely because it appears here.
+This roadmap describes the current implementation state and the work still required. A checked item means a repository artifact or automated test exists; it does not imply independent certification or production readiness.
 
-## Phase 0 — Project foundation
+## Phase 0 — Public project foundation
 
-- [x] Establish public repository and initial licensing.
-- [x] Document project goals, principles, and maturity status.
-- [ ] Agree on contribution, security, and decision-making processes.
-- [ ] Identify relevant existing standards and avoid unnecessary reinvention.
+- [x] Establish public repository and open-source licensing.
+- [x] Document project goals, design principles and maturity status.
+- [x] Add contribution, security-reporting and interim governance guidance.
+- [x] Publish initial architecture, threat-model and privacy/data-protection drafts.
 
 ## Phase 1 — Threat model and requirements
 
-- [ ] Define assets, trust boundaries, attacker profiles, and abuse cases.
-- [ ] Map agent lifecycle: creation, registration, ownership change, suspension, revocation, deletion.
-- [ ] Define security and privacy requirements, non-goals, and misuse-resistant constraints.
-- [ ] Review requirements with external security practitioners.
+- [x] Identify core assets, trust boundaries, attacker profiles and initial abuse cases.
+- [x] Map agent registration, verification, suspension and revocation lifecycle.
+- [x] Document privacy requirements, data minimization, non-goals and residual risks.
+- [ ] Obtain independent review from external security practitioners and privacy specialists.
 
-## Phase 2 — Identity and registration specification
+## Phase 2 — Agent identity and registration preview
 
-- [ ] Define agent identity and stable identifiers.
-- [ ] Define proof of control and ownership.
-- [ ] Define registration metadata and data minimization.
-- [ ] Define credential/key rotation, compromise, suspension, and revocation.
-- [ ] Define delegation and registrar responsibilities.
-- [ ] Publish a versioned draft specification.
+- [x] Generate stable agent identifiers and Ed25519 public-key identities.
+- [x] Verify key possession with short-lived, single-use challenges.
+- [x] Enforce challenge locking and test concurrent proof submissions against PostgreSQL.
+- [x] Document public metadata and self-declared operator-reference limitations.
+- [ ] Define independently verified organization/operator identity and registrar delegation for a future profile.
+- [ ] Define key rotation, recovery and interoperable revocation/status distribution.
 
-## Phase 3 — Trust, policy, and observability
+## Phase 3 — Authorization and security observability preview
 
-- [ ] Define capability and permission vocabulary.
-- [ ] Define policy evaluation and enforcement points.
-- [ ] Define event and telemetry schema with privacy safeguards.
-- [ ] Define detection signal interfaces and evidence handling.
-- [ ] Define audit integrity and retention requirements.
+- [x] Separate declared capabilities from administrator-granted capabilities.
+- [x] Add signed authorization requests and explicit ALLOW/DENY decisions.
+- [x] Record denied tool authorization as a security event and audit action.
+- [x] Add signed event intake, replay protection, strict schemas and request-size limits.
+- [x] Add explainable rule-based alerts, audit history and retention cleanup.
+- [ ] Add enforcement integrations at real tool/API/network boundaries so policies cannot be bypassed by direct access.
+- [ ] Add distributed rate limiting, richer event correlation and configurable response workflows.
 
-## Phase 4 — Reference implementation
+## Phase 4 — Reference implementation and controlled preview
 
-- [ ] Build a minimal registry prototype.
-- [ ] Build a gateway/policy enforcement prototype.
-- [ ] Build a detection pipeline prototype.
-- [ ] Add SDK examples and integration tests.
-- [ ] Conduct independent security review and threat-based testing.
+- [x] Build Java/Spring Boot registry and PostgreSQL persistence.
+- [x] Build Python SDK, encrypted local key support and cooperative gateway wrapper.
+- [x] Build read-only AgentShield console and synthetic end-to-end demo.
+- [x] Add Docker Compose, automated tests, CodeQL, Trivy and OpenAPI validation.
+- [x] Document backup, restore, upgrade, deployment and incident-response procedures.
+- [ ] Complete external penetration testing and independent security assessment.
+- [ ] Add browser-level UI tests and additional SDKs/integrations.
+- [ ] Validate upgrade and restore drills in a representative deployment.
 
-## Phase 5 — Interoperability and governance
+## Phase 5 — Interoperability and accountable governance
 
-- [ ] Test independent implementations.
-- [ ] Publish conformance tests and transparent criteria.
-- [ ] Establish accountable, representative governance.
+- [ ] Publish a versioned interoperable protocol specification.
+- [ ] Test independent registry and gateway implementations.
+- [ ] Define conformance tests and transparent assurance criteria.
+- [ ] Establish accountable, representative long-term project and trust governance.
 - [ ] Evaluate independent stewardship options.
 
 ## Release principles
