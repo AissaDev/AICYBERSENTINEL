@@ -83,6 +83,17 @@ These licenses do not grant rights to the project name, logo or trademarks.
 ---
 
 <p align="center"><strong>Open source. Global collaboration. A safer AI ecosystem.</strong></p>
+
+## Agent security dashboard — product vision
+
+<p align="center">
+  <img src="docs/assets/aicybersentinel-agent-topology.webp" alt="AICyberSentinel dashboard concept showing discovered AI agents, agent topology, health and risk states, monitoring and data flows" width="100%" />
+</p>
+
+<p align="center"><em>Conceptual interface illustrating the intended monitoring experience. Agent names, health indicators, traffic values and topology shown here are illustrative mock data, not live telemetry or implemented product functionality.</em></p>
+
+This visual expresses the product direction: discover and inventory AI agents, understand their interactions, assess risk signals, monitor activity and support accountable investigation. The actual capabilities and delivery status remain defined by the milestones and project status documented in this repository.
+
 ## Project vision
 
 <p align="center">
