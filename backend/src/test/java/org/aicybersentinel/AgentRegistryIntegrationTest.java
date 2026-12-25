@@ -18,10 +18,12 @@ import org.aicybersentinel.agent.RegisterAgentRequest;
 import org.aicybersentinel.agent.RegistrationResponse;
 import org.aicybersentinel.agent.VerifyAgentRequest;
 import org.aicybersentinel.event.SecurityEventResponse;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.resttestclient.autoconfigure.AutoConfigureRestTestClient;
 import org.springframework.boot.test.context.SpringBootTest;
-import org.springframework.boot.test.web.client.TestRestTemplate;
+import org.springframework.test.web.servlet.client.RestTestClient;
 import org.springframework.http.HttpEntity;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpMethod;
@@ -31,6 +33,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.test.context.TestPropertySource;
 
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
+@AutoConfigureRestTestClient
 @TestPropertySource(properties = {
         "spring.datasource.url=jdbc:h2:mem:registrytest;MODE=PostgreSQL;DB_CLOSE_DELAY=-1",
         "spring.datasource.driver-class-name=org.h2.Driver",
@@ -44,7 +47,14 @@ class AgentRegistryIntegrationTest {
     private static final String BASE = "/api/v1";
 
     @Autowired
-    private TestRestTemplate http;
+    private RestTestClient restClient;
+
+    private TestHttpClient http;
+
+    @BeforeEach
+    void setUpHttpClient() {
+        http = new TestHttpClient(restClient);
+    }
 
     @Test
     void registersAgentVerifiesKeyAndAcceptsSignedEventOnce() throws Exception {
@@ -252,6 +262,43 @@ class AgentRegistryIntegrationTest {
                 BASE + "/events", HttpMethod.POST,
                 new HttpEntity<>(eventWithPrompt, eventHeaders), String.class);
         assertThat(eventResponse.getStatusCode()).isEqualTo(HttpStatus.BAD_REQUEST);
+    }
+
+    private static final class TestHttpClient {
+        private final RestTestClient client;
+
+        private TestHttpClient(RestTestClient client) {
+            this.client = client;
+        }
+
+        private <T> ResponseEntity<T> postForEntity(String path, Object body, Class<T> responseType) {
+            return execute(HttpMethod.POST, path, new HttpEntity<>(body), responseType);
+        }
+
+        private <T> ResponseEntity<T> getForEntity(String path, Class<T> responseType) {
+            return execute(HttpMethod.GET, path, HttpEntity.EMPTY, responseType);
+        }
+
+        private <T> ResponseEntity<T> exchange(String path, HttpMethod method,
+                                               HttpEntity<?> entity, Class<T> responseType) {
+            return execute(method, path, entity, responseType);
+        }
+
+        private <T> ResponseEntity<T> execute(HttpMethod method, String path,
+                                              HttpEntity<?> entity, Class<T> responseType) {
+            RestTestClient.RequestBodySpec request = client.method(method).uri(path);
+            request.headers(headers -> headers.addAll(entity.getHeaders()));
+            if (entity.getBody() != null) {
+                if (entity.getHeaders().getContentType() == null) {
+                    request.contentType(MediaType.APPLICATION_JSON);
+                }
+                request.body(entity.getBody());
+            }
+            var result = request.exchange().expectBody(responseType).returnResult();
+            return ResponseEntity.status(result.getStatus())
+                    .headers(headers -> headers.addAll(result.getResponseHeaders()))
+                    .body(result.getResponseBody());
+        }
     }
 
     private void grantEventCapability(String agentId) {
