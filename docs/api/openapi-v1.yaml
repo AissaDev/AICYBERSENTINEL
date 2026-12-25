@@ -230,14 +230,12 @@ components:
           type: string
     Agent:
       type: object
-      required: [id, displayName, operatorReference, capabilities, status, createdAt]
+      required: [id, displayName, capabilities, status, createdAt]
       properties:
         id:
           type: string
           format: uuid
         displayName:
-          type: string
-        operatorReference:
           type: string
         capabilities:
           type: array
@@ -265,6 +263,28 @@ components:
         resourceReference:
           type: string
           maxLength: 200
+          pattern: '^[A-Za-z0-9._:/-]{1,200}
+    SecurityEvent:
+      type: object
+      required: [eventId, agentId, eventType, occurredAt, severity, receivedAt]
+      properties:
+        eventId:
+          type: string
+          format: uuid
+        agentId:
+          type: string
+          format: uuid
+        eventType:
+          type: string
+        occurredAt:
+          type: string
+          format: date-time
+        severity:
+          type: string
+        receivedAt:
+          type: string
+          format: date-time
+
     SecurityEvent:
       type: object
       required: [eventId, agentId, eventType, occurredAt, severity, receivedAt]
