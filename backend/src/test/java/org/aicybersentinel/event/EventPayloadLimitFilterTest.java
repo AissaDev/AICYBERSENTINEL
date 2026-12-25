@@ -15,7 +15,7 @@ class EventPayloadLimitFilterTest {
 
     @Test
     void acceptsAnEventBodyAtTheConfiguredLimit() throws Exception {
-        byte[] body = new byte[EventPayloadLimitFilter.MAX_EVENT_BYTES];
+        byte[] body = new byte[EventPayloadLimitFilter.MAX_SIGNED_REQUEST_BYTES];
         MockHttpServletRequest request = new MockHttpServletRequest("POST", "/api/v1/events");
         request.setContent(body);
         MockHttpServletResponse response = new MockHttpServletResponse();
@@ -30,7 +30,7 @@ class EventPayloadLimitFilterTest {
 
     @Test
     void rejectsAnOversizedEventBodyBeforePassingItToMvc() throws Exception {
-        byte[] body = new byte[EventPayloadLimitFilter.MAX_EVENT_BYTES + 1];
+        byte[] body = new byte[EventPayloadLimitFilter.MAX_SIGNED_REQUEST_BYTES + 1];
         MockHttpServletRequest request = new MockHttpServletRequest("POST", "/api/v1/events");
         request.setContent(body);
         MockHttpServletResponse response = new MockHttpServletResponse();
@@ -45,7 +45,7 @@ class EventPayloadLimitFilterTest {
 
     @Test
     void rejectsOversizedChunkedBodyWithoutContentLength() throws Exception {
-        byte[] body = new byte[EventPayloadLimitFilter.MAX_EVENT_BYTES + 1];
+        byte[] body = new byte[EventPayloadLimitFilter.MAX_SIGNED_REQUEST_BYTES + 1];
         MockHttpServletRequest original = new MockHttpServletRequest("POST", "/api/v1/events");
         original.setContent(body);
         HttpServletRequest request = new HttpServletRequestWrapper(original) {
@@ -63,7 +63,7 @@ class EventPayloadLimitFilterTest {
 
     @Test
     void appliesTheSameLimitToToolAuthorizationRequests() throws Exception {
-        byte[] body = new byte[EventPayloadLimitFilter.MAX_EVENT_BYTES + 1];
+        byte[] body = new byte[EventPayloadLimitFilter.MAX_SIGNED_REQUEST_BYTES + 1];
         MockHttpServletRequest request = new MockHttpServletRequest(
                 "POST", "/api/v1/agents/123e4567-e89b-12d3-a456-426614174000/authorize");
         request.setContent(body);
@@ -77,7 +77,7 @@ class EventPayloadLimitFilterTest {
     }
 
     @Test
-    void doesNotApplyTheEventLimitToOtherEndpoints() throws Exception {
+    void doesNotApplyTheSignedRequestLimitToRegistrationEndpoint() throws Exception {
         MockHttpServletRequest request = new MockHttpServletRequest("POST", "/api/v1/agents");
         request.setContent("registration".getBytes(StandardCharsets.UTF_8));
         MockHttpServletResponse response = new MockHttpServletResponse();
