@@ -18,6 +18,7 @@
 - [ ] Python SDK tests pass and verify the exact bytes signed for event submission.
 - [ ] Negative tests cover invalid signatures, replay, expiry, revoked identities, malformed data, null grants and oversized request bodies.
 - [ ] Oversized event bodies are rejected before JSON parsing, including requests without Content-Length.
+- [ ] Unknown JSON properties are rejected so unmodeled content cannot enter the API contract.
 - [ ] Alert records are deleted before source events and cannot outlive their evidence retention.
 - [ ] Dependency and container scanning have no unresolved critical/high findings, or exceptions are documented and accepted.
 - [ ] No secrets or personal/customer data are committed.
@@ -27,7 +28,8 @@
 ## Operations and documentation
 
 - [ ] Fresh-clone build succeeds.
-- [ ] Docker Compose deployment succeeds.
+- [ ] Docker Compose deployment succeeds with required secrets and loopback-only port bindings.
+- [ ] Shared deployments follow the TLS, management-network, secret-store and reverse-proxy rate-limit guidance.
 - [ ] Health/readiness endpoints behave correctly.
 - [ ] OpenAPI contract matches implementation and has no duplicate schema keys.
 - [ ] Quick-start and configuration reference are complete.

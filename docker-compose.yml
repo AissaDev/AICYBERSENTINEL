@@ -5,7 +5,7 @@ services:
     environment:
       POSTGRES_DB: aicybersentinel
       POSTGRES_USER: aicybersentinel
-      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-local-development-only}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD before starting}
     ports:
       - "127.0.0.1:5432:5432"
     volumes:
@@ -27,10 +27,10 @@ services:
     environment:
       SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/aicybersentinel
       SPRING_DATASOURCE_USERNAME: aicybersentinel
-      SPRING_DATASOURCE_PASSWORD: ${POSTGRES_PASSWORD:-local-development-only}
+      SPRING_DATASOURCE_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD before starting}
       AICYSENTINEL_ADMIN_API_KEY: ${AICYSENTINEL_ADMIN_API_KEY:?Set AICYSENTINEL_ADMIN_API_KEY before starting}
     ports:
-      - "8080:8080"
+      - "127.0.0.1:8080:8080"
     restart: unless-stopped
 
 volumes:
