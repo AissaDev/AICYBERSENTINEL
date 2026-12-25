@@ -191,6 +191,38 @@ class AgentRegistryIntegrationTest {
         assertThat(rejected.getStatusCode()).isEqualTo(HttpStatus.BAD_REQUEST);
     }
 
+    @Test
+    void rejectsUnknownRegistrationAndEventProperties() throws Exception {
+        KeyPair keyPair = newEd25519KeyPair();
+        String publicKey = Base64.getEncoder().encodeToString(keyPair.getPublic().getEncoded());
+        HttpHeaders jsonHeaders = new HttpHeaders();
+        jsonHeaders.setContentType(MediaType.APPLICATION_JSON);
+
+        String registrationWithPrompt = "{\"displayName\":\"test-agent\","
+                + "\"operatorReference\":\"test-operator\","
+                + "\"publicKeyBase64\":\"" + publicKey + "\","
+                + "\"capabilities\":[\"submit:security-events\"],"
+                + "\"prompt\":\"this field is not part of the contract\"}";
+        ResponseEntity<String> registrationResponse = http.postForEntity(
+                BASE + "/agents", new HttpEntity<>(registrationWithPrompt, jsonHeaders), String.class);
+        assertThat(registrationResponse.getStatusCode()).isEqualTo(HttpStatus.BAD_REQUEST);
+
+        String eventWithPrompt = "{\"eventType\":\"TOOL_ACCESS_DENIED\","
+                + "\"occurredAt\":\"" + Instant.now() + "\","
+                + "\"severity\":\"HIGH\","
+                + "\"prompt\":\"this field is not part of the contract\"}";
+        HttpHeaders eventHeaders = new HttpHeaders();
+        eventHeaders.setContentType(MediaType.APPLICATION_JSON);
+        eventHeaders.set("X-Agent-Id", UUID.randomUUID().toString());
+        eventHeaders.set("X-Agent-Timestamp", Long.toString(System.currentTimeMillis()));
+        eventHeaders.set("X-Agent-Nonce", UUID.randomUUID().toString().replace("-", ""));
+        eventHeaders.set("X-Agent-Signature", "not-a-valid-signature");
+        ResponseEntity<String> eventResponse = http.exchange(
+                BASE + "/events", HttpMethod.POST,
+                new HttpEntity<>(eventWithPrompt, eventHeaders), String.class);
+        assertThat(eventResponse.getStatusCode()).isEqualTo(HttpStatus.BAD_REQUEST);
+    }
+
     private void grantEventCapability(String agentId) {
         HttpHeaders headers = new HttpHeaders();
         headers.set("X-Admin-Key", "test-admin-key");
