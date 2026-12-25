@@ -10,8 +10,9 @@ paths:
     get:
       summary: List the 100 most recently registered agents
       operationId: listRecentAgents
+      security:
+        - AdminKey: []
       parameters:
-        - $ref: '#/components/parameters/AdminKey'
       responses:
         '200':
           description: Recent agent inventory, newest first
@@ -29,8 +30,9 @@ paths:
     get:
       summary: List the 100 most recent security alerts across all agents
       operationId: listRecentSecurityAlerts
+      security:
+        - AdminKey: []
       parameters:
-        - $ref: '#/components/parameters/AdminKey'
       responses:
         '200':
           description: Recent alert overview, newest first
@@ -48,6 +50,7 @@ paths:
     post:
       summary: Register an agent identity
       operationId: registerAgent
+      security: []
       requestBody:
         required: true
         content:
@@ -67,6 +70,7 @@ paths:
     post:
       summary: Verify proof of possession
       operationId: verifyAgent
+      security: []
       parameters:
         - $ref: '#/components/parameters/AgentId'
       requestBody:
@@ -94,6 +98,7 @@ paths:
     get:
       summary: Read public agent metadata
       operationId: getAgent
+      security: []
       parameters:
         - $ref: '#/components/parameters/AgentId'
       responses:
@@ -109,9 +114,10 @@ paths:
     patch:
       summary: Suspend or revoke an agent
       operationId: changeAgentStatus
+      security:
+        - AdminKey: []
       parameters:
         - $ref: '#/components/parameters/AgentId'
-        - $ref: '#/components/parameters/AdminKey'
       requestBody:
         required: true
         content:
@@ -137,9 +143,10 @@ paths:
     patch:
       summary: Grant the agent a least-privilege capability set
       operationId: setAgentGrantedCapabilities
+      security:
+        - AdminKey: []
       parameters:
         - $ref: '#/components/parameters/AgentId'
-        - $ref: '#/components/parameters/AdminKey'
       requestBody:
         required: true
         content:
@@ -167,9 +174,10 @@ paths:
     get:
       summary: Read lifecycle audit history for an agent
       operationId: getAgentAuditHistory
+      security:
+        - AdminKey: []
       parameters:
         - $ref: '#/components/parameters/AgentId'
-        - $ref: '#/components/parameters/AdminKey'
       responses:
         '200':
           description: Lifecycle audit records
@@ -189,9 +197,10 @@ paths:
     get:
       summary: Read security event history for an agent
       operationId: getAgentSecurityEventHistory
+      security:
+        - AdminKey: []
       parameters:
         - $ref: '#/components/parameters/AgentId'
-        - $ref: '#/components/parameters/AdminKey'
       responses:
         '200':
           description: Security events
@@ -211,9 +220,10 @@ paths:
     get:
       summary: Read rule-based security alerts for an agent
       operationId: getAgentSecurityAlerts
+      security:
+        - AdminKey: []
       parameters:
         - $ref: '#/components/parameters/AgentId'
-        - $ref: '#/components/parameters/AdminKey'
       responses:
         '200':
           description: Up to 100 most recent alerts with rule identifiers and evidence references
@@ -233,6 +243,8 @@ paths:
     post:
       summary: Evaluate a signed tool capability request
       operationId: authorizeAgentTool
+      security:
+        - AgentRequestSignature: []
       description: The signature covers agent ID, timestamp, nonce, HTTP method, path and SHA-256 hex digest of the exact raw UTF-8 request body, joined by LF newlines. A DENY decision is returned as HTTP 200 and is recorded as a TOOL_ACCESS_DENIED security event.
       parameters:
         - $ref: '#/components/parameters/AgentId'
@@ -278,6 +290,8 @@ paths:
     post:
       summary: Submit a signed security event
       operationId: submitSecurityEvent
+      security:
+        - AgentRequestSignature: []
       description: Signature covers agent ID, timestamp, nonce, HTTP method, path and SHA-256 hex digest of the exact raw UTF-8 request body, joined by LF newlines.
       parameters:
         - name: X-Agent-Id
@@ -327,6 +341,17 @@ paths:
         '413':
           description: Payload exceeds 16 KiB
 components:
+  securitySchemes:
+    AdminKey:
+      type: apiKey
+      in: header
+      name: X-Admin-Key
+      description: Shared administrative secret for this preview; protect it with a secret manager and management-network restrictions.
+    AgentRequestSignature:
+      type: apiKey
+      in: header
+      name: X-Agent-Signature
+      description: Base64 Ed25519 signature. The signed request also requires X-Agent-Timestamp and X-Agent-Nonce; event intake additionally requires X-Agent-Id.
   parameters:
     AgentId:
       name: agentId
@@ -335,13 +360,6 @@ components:
       schema:
         type: string
         format: uuid
-    AdminKey:
-      name: X-Admin-Key
-      in: header
-      required: true
-      schema:
-        type: string
-      description: Administrative secret configured by the operator; never publish its value.
   schemas:
     AuthorizeToolRequest:
       type: object
