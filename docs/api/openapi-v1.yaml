@@ -317,7 +317,20 @@ components:
             type: string
             minLength: 2
             maxLength: 80
-            pattern: '^[a-z][a-z0-9._:-]{1,79}      type: object
+            pattern: "^[a-z][a-z0-9._:-]{1,79}$"
+    AgentCapabilities:
+      type: object
+      required: [agentId, grantedCapabilities]
+      properties:
+        agentId:
+          type: string
+          format: uuid
+        grantedCapabilities:
+          type: array
+          items:
+            type: string
+    RegistrationResponse:
+      type: object
       required: [agentId, status, challenge, expiresAt, signingMessage]
       properties:
         agentId:
