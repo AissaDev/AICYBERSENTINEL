@@ -80,6 +80,15 @@ public class SecurityEventService {
                 event.getOccurredAt(), event.getSeverity(), event.getReceivedAt());
     }
 
+    @Transactional(readOnly = true)
+    public java.util.List<SecurityEventResponse> findForAgent(String agentId) {
+        agentService.get(agentId);
+        return events.findTop100ByAgentIdOrderByReceivedAtDesc(agentId).stream()
+                .map(event -> new SecurityEventResponse(event.getId(), event.getAgentId(),
+                        event.getEventType(), event.getOccurredAt(), event.getSeverity(), event.getReceivedAt()))
+                .toList();
+    }
+
     private void verifySignature(Agent agent, long timestamp, String nonce,
                                  String rawBody, String signatureBase64) {
         try {
