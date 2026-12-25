@@ -210,6 +210,19 @@ class AgentRegistryIntegrationTest {
     }
 
     @Test
+    void servesAgentShieldConsoleWithSecurityHeaders() {
+        ResponseEntity<String> response = http.getForEntity("/", String.class);
+
+        assertThat(response.getStatusCode()).isEqualTo(HttpStatus.OK);
+        assertThat(response.getBody()).contains("AgentShield Console", "admin-key");
+        assertThat(response.getHeaders().getFirst("Content-Security-Policy"))
+                .contains("frame-ancestors 'none'", "script-src 'self'");
+        assertThat(response.getHeaders().getFirst("X-Frame-Options")).isEqualTo("DENY");
+        assertThat(response.getHeaders().getFirst("X-Content-Type-Options")).isEqualTo("nosniff");
+        assertThat(response.getHeaders().getCacheControl()).contains("no-store");
+    }
+
+    @Test
     void rejectsUnknownRegistrationAndEventProperties() throws Exception {
         KeyPair keyPair = newEd25519KeyPair();
         String publicKey = Base64.getEncoder().encodeToString(keyPair.getPublic().getEncoded());
