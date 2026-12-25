@@ -79,7 +79,7 @@ Run:
 
     mvn -B -ntp -f backend/pom.xml clean verify
 
-Integration tests use an isolated H2 database. Production-like deployments should be tested against PostgreSQL as part of release validation.
+The suite includes isolated H2 API-flow tests and a PostgreSQL Testcontainers integration test that applies Flyway migrations and validates the Hibernate schema against PostgreSQL. Docker must be available when running the full Maven verification suite.
 
 ## Preview limitations
 
