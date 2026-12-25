@@ -36,11 +36,18 @@ def main() -> int:
     id_path = state_dir / "agent-id.txt"
     operator_path = state_dir / "operator-reference.txt"
     state_dir.mkdir(mode=0o700, parents=True, exist_ok=True)
+    try:
+        os.chmod(state_dir, 0o700)
+    except OSError:
+        pass
 
     if id_path.exists() and not key_path.exists():
         raise SystemExit("Demo state is incomplete: the agent ID exists but its private key is missing.")
 
-    password = getpass("Demo agent private-key passphrase: ").encode("utf-8")
+    password_text = os.environ.get("AICYSENTINEL_DEMO_PASSPHRASE") or getpass(
+        "Demo agent private-key passphrase: "
+    )
+    password = password_text.encode("utf-8")
     if len(password) < 12:
         raise SystemExit("Use a passphrase of at least 12 characters.")
 
