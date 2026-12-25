@@ -1,6 +1,7 @@
 package org.aicybersentinel.event;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
+import java.nio.charset.StandardCharsets;
 import org.aicybersentinel.common.ApiException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
@@ -28,6 +29,9 @@ public class SecurityEventController {
             @RequestHeader("X-Agent-Nonce") String nonce,
             @RequestHeader("X-Agent-Signature") String signature,
             @RequestBody String rawBody) {
+        if (rawBody == null || rawBody.getBytes(StandardCharsets.UTF_8).length > 16384) {
+            throw new ApiException(HttpStatus.PAYLOAD_TOO_LARGE, "Event payload exceeds 16 KiB");
+        }
         try {
             SubmitSecurityEventRequest request = objectMapper.readValue(rawBody, SubmitSecurityEventRequest.class);
             if (request.eventType() == null || !request.eventType().matches("[A-Z][A-Z0-9_]{1,79}")
