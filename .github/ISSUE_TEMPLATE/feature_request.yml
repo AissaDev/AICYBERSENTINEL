@@ -1,0 +1,24 @@
+name: Feature or specification proposal
+description: Propose a capability, requirement, or design change.
+title: "[PROPOSAL] "
+labels: ["enhancement"]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem statement
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposed approach
+    validations:
+      required: true
+  - type: textarea
+    id: security
+    attributes:
+      label: Security and privacy implications
+      description: Consider abuse cases, data minimization, and failure modes.
+    validations:
+      required: true
