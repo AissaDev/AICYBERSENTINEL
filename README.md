@@ -12,7 +12,7 @@
 <p align="center">
   <img alt="License: Apache 2.0" src="https://img.shields.io/badge/Code-Apache--2.0-blue.svg" />
   <img alt="Specifications: CC BY 4.0" src="https://img.shields.io/badge/Specs-CC%20BY%204.0-lightgrey.svg" />
-  <img alt="Status: early preview" src="https://img.shields.io/badge/Status-v0.1.0--rc.1%20preview-orange.svg" />
+  <img alt="Status: v0.1.0-rc.1 preview" src="https://img.shields.io/badge/Status-v0.1.0--rc.1%20preview-orange.svg" />
 </p>
 
 ## Why AICyberSentinel?
