@@ -27,6 +27,8 @@ The first release may package these modules in one deployable application to red
 ## Identity and authentication
 
 - Each registered agent has a logical identity and an Ed25519 public key.
+- Operator-declared capabilities are descriptive metadata only; they never grant permission by themselves.
+- An administrator assigns a separate, explicit granted-capability set. The default is empty, and protected operations check grants at runtime.
 - Private keys are generated and retained by the agent operator; the server must never receive them.
 - Registration creates a pending record and a cryptographically random, short-lived challenge.
 - The agent signs a canonical challenge statement with its private key.
