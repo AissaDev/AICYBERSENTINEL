@@ -214,7 +214,7 @@ class AgentRegistryIntegrationTest {
         ResponseEntity<String> response = http.getForEntity("/", String.class);
 
         assertThat(response.getStatusCode()).isEqualTo(HttpStatus.OK);
-        assertThat(response.getBody()).contains("AgentShield Console", "admin-key");
+        assertThat(response.getBody()).contains("AGENTSHIELD CONSOLE", "admin-key");
         assertThat(response.getHeaders().getFirst("Content-Security-Policy"))
                 .contains("frame-ancestors 'none'", "script-src 'self'");
         assertThat(response.getHeaders().getFirst("X-Frame-Options")).isEqualTo("DENY");
