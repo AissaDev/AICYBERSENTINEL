@@ -60,6 +60,7 @@ class AgentRegistryIntegrationTest {
         assertThat(verified.getStatusCode()).isEqualTo(HttpStatus.OK);
         assertThat(verified.getBody()).isNotNull();
         assertThat(verified.getBody().status()).isEqualTo(AgentStatus.ACTIVE);
+        assertThat(verified.getBody().toString()).doesNotContain("test-operator");
 
         String body = "{\"eventType\":\"TOOL_ACCESS_DENIED\",\"occurredAt\":\""
                 + Instant.now() + "\",\"severity\":\"HIGH\",\"resourceReference\":\"tool:payments\"}";
