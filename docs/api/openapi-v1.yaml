@@ -6,6 +6,44 @@ info:
 servers:
   - url: http://localhost:8080
 paths:
+  /api/v1/admin/agents:
+    get:
+      summary: List the 100 most recently registered agents
+      operationId: listRecentAgents
+      parameters:
+        - $ref: '#/components/parameters/AdminKey'
+      responses:
+        '200':
+          description: Recent agent inventory, newest first
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Agent'
+        '401':
+          description: Invalid administrative credential
+        '503':
+          description: Administrative API is not configured
+  /api/v1/admin/agents/alerts:
+    get:
+      summary: List the 100 most recent security alerts across all agents
+      operationId: listRecentSecurityAlerts
+      parameters:
+        - $ref: '#/components/parameters/AdminKey'
+      responses:
+        '200':
+          description: Recent alert overview, newest first
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/SecurityAlert'
+        '401':
+          description: Invalid administrative credential
+        '503':
+          description: Administrative API is not configured
   /api/v1/agents:
     post:
       summary: Register an agent identity
