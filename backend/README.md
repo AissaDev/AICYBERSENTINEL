@@ -40,6 +40,7 @@ The default PostgreSQL password in the Compose file is for local development onl
 - Change lifecycle state: PATCH /api/v1/admin/agents/{agentId}/status
 - Read lifecycle audit history: GET /api/v1/admin/agents/{agentId}/audit
 - Read security event history: GET /api/v1/admin/agents/{agentId}/events
+- Read rule-based alerts: GET /api/v1/admin/agents/{agentId}/alerts
 - Submit security event: POST /api/v1/events
 
 Administrative endpoints require the X-Admin-Key header. The API returns 503 for admin operations if no key is configured.
@@ -69,7 +70,7 @@ The signature covers this exact UTF-8 canonical message, with one LF newline bet
     /api/v1/events
     {sha256HexOfExactRawUtf8RequestBody}
 
-The body is the exact JSON byte sequence sent on the wire. The server rejects stale timestamps, repeated nonces, invalid signatures, non-active identities, and payloads larger than 16 KiB. Keep event data minimal; prompts and model outputs are not part of the v0.1 event schema.
+The body is the exact JSON byte sequence sent on the wire. Rule-based detection evaluates high-severity reports, selected suspicious event types, and repeated access denials. Alerts are investigative signals, not proof of malicious intent. The server rejects stale timestamps, repeated nonces, invalid signatures, non-active identities, and payloads larger than 16 KiB. Keep event data minimal; prompts and model outputs are not part of the v0.1 event schema.
 
 ## Tests
 
