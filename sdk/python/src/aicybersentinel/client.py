@@ -100,6 +100,48 @@ class AgentClient:
         response.raise_for_status()
         return response.json()
 
+    def authorize(
+        self,
+        agent_id: str,
+        identity: AgentIdentity,
+        capability: str,
+        resource_reference: str | None = None,
+    ) -> dict[str, Any]:
+        payload: dict[str, Any] = {"capability": capability}
+        if resource_reference is not None:
+            payload["resourceReference"] = resource_reference
+
+        raw_body = json.dumps(payload, separators=(",", ":"), ensure_ascii=False).encode("utf-8")
+        timestamp = str(int(time.time() * 1000))
+        nonce = base64.urlsafe_b64encode(os.urandom(24)).decode("ascii").rstrip("=")
+        path = f"/api/v1/agents/{agent_id}/authorize"
+        body_digest = hashlib.sha256(raw_body).hexdigest()
+        canonical = "\\n".join(
+            [
+                "AICyberSentinel-Request-v1",
+                agent_id,
+                timestamp,
+                nonce,
+                "POST",
+                path,
+                body_digest,
+            ]
+        )
+        signature = identity.sign(canonical.encode("utf-8"))
+        response = self.session.post(
+            f"{self.base_url}{path}",
+            data=raw_body,
+            headers={
+                "Content-Type": "application/json",
+                "X-Agent-Timestamp": timestamp,
+                "X-Agent-Nonce": nonce,
+                "X-Agent-Signature": signature,
+            },
+            timeout=self.timeout,
+        )
+        response.raise_for_status()
+        return response.json()
+
     def submit_event(
         self,
         agent_id: str,
@@ -155,3 +197,33 @@ class AgentClient:
         )
         response.raise_for_status()
         return response.json()
+
+
+class AgentGateway:
+    """Reference SDK wrapper that checks policy before invoking a local tool."""
+
+    def __init__(self, client: AgentClient, agent_id: str, identity: AgentIdentity) -> None:
+        self.client = client
+        self.agent_id = agent_id
+        self.identity = identity
+
+    def invoke(
+        self,
+        capability: str,
+        resource_reference: str | None,
+        tool: Any,
+        *args: Any,
+        **kwargs: Any,
+    ) -> Any:
+        decision = self.client.authorize(
+            self.agent_id,
+            self.identity,
+            capability,
+            resource_reference,
+        )
+        if decision.get("decision") != "ALLOW":
+            reason = decision.get("reason", "POLICY_DENIED")
+            raise PermissionError(f"Tool invocation denied: {reason}")
+        if not callable(tool):
+            raise TypeError("tool must be callable")
+        return tool(*args, **kwargs)
