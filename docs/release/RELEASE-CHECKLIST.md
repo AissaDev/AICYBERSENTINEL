@@ -13,6 +13,7 @@
 
 - [ ] Unit tests pass.
 - [ ] Integration tests pass against PostgreSQL.
+- [ ] Python SDK tests pass and verify the exact bytes signed for event submission.
 - [ ] Negative tests cover invalid signatures, replay, expiry, revoked identities, malformed data, and oversized payloads.
 - [ ] Dependency and container scanning have no unresolved critical/high findings, or exceptions are documented and accepted.
 - [ ] No secrets or personal/customer data are committed.
