@@ -82,3 +82,7 @@ Integration tests use an isolated H2 database. Production-like deployments shoul
 ## Preview limitations
 
 This service is an early reference implementation. It does not provide global federation, a production gateway, a full SOC/SIEM, automatic threat attribution, or a GDPR compliance guarantee. Review the threat model and deployment requirements before use.
+
+## Retention defaults
+
+A daily UTC cleanup task removes expired proof challenges after the configured grace period, request nonces after 1 day, security events after 90 days, and audit events after 365 days. These are initial defaults, not legal retention recommendations. Override the aicybersentinel.retention.* properties to match the deployment's documented purpose and retention policy. Backup copies and database snapshots need their own retention and deletion controls.
