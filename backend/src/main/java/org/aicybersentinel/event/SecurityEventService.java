@@ -3,7 +3,6 @@ package org.aicybersentinel.event;
 import java.time.Instant;
 import java.util.List;
 import java.util.UUID;
-import org.aicybersentinel.agent.Agent;
 import org.aicybersentinel.alert.DetectionService;
 import org.aicybersentinel.agent.AgentService;
 import org.aicybersentinel.common.ApiException;
@@ -32,9 +31,9 @@ public class SecurityEventService {
     public SecurityEventResponse accept(String agentId, String timestampHeader, String nonce,
                                         String signatureBase64, String rawBody,
                                         SubmitSecurityEventRequest request) {
-        Agent agent = authenticator.authenticate(agentId, timestampHeader, nonce, signatureBase64,
+        authenticator.authenticate(agentId, timestampHeader, nonce, signatureBase64,
                 "POST", EVENT_PATH, rawBody);
-        agentService.requireActiveAgentWithCapability(agent, "submit:security-events");
+        agentService.requireActiveAgentWithCapability(agentId, "submit:security-events");
         if (request.occurredAt().isAfter(Instant.now().plusSeconds(300))) {
             throw new ApiException(HttpStatus.BAD_REQUEST, "Event timestamp is in the future");
         }
