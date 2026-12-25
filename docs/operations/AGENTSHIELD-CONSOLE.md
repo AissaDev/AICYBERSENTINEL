@@ -32,6 +32,10 @@ The console is intentionally read-only. Lifecycle changes and permission grants 
 - The console displays agent metadata and alert summaries, not prompts or model conversation content.
 - The latest-100 limit is a preview constraint, not full pagination or long-term reporting.
 
+## Policy enforcement
+
+The Python SDK can request a signed policy decision before invoking a tool. Denied calls are recorded as `TOOL_ACCESS_DENIED` events and can contribute to repeated-denial detection. The reference wrapper only protects calls routed through it; it cannot observe or block direct tool calls that bypass the wrapper.
+
 ## Interpreting alerts
 
 Alerts are produced from agent-reported event metadata and deterministic baseline rules. They are investigative signals, not independent proof that an agent is malicious. An agent can fail to report an event, report misleading data, or operate outside the observed integration boundary.
