@@ -223,6 +223,8 @@ class AgentGateway:
             capability,
             resource_reference,
         )
+        if decision.get("agentId") != self.agent_id or decision.get("capability") != capability:
+            raise PermissionError("Tool invocation denied: POLICY_RESPONSE_MISMATCH")
         if decision.get("decision") != "ALLOW":
             reason = decision.get("reason", "POLICY_DENIED")
             raise PermissionError(f"Tool invocation denied: {reason}")
