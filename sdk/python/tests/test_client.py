@@ -120,3 +120,82 @@ def test_encrypted_private_key_round_trip(tmp_path):
     restored = AgentIdentity.load_pem(path, password=password)
 
     assert restored.public_key_base64 == identity.public_key_base64
+
+
+def test_authorize_signature_covers_exact_body_and_path():
+    identity = AgentIdentity.generate()
+    session = FakeSession(FakeResponse({
+        "decision": "ALLOW",
+        "reason": "CAPABILITY_GRANTED",
+    }))
+    client = AgentClient("http://localhost:8080", session=session)
+
+    result = client.authorize(
+        "agent-123",
+        identity,
+        "tools:demo:read",
+        "tool:demo-catalog",
+    )
+
+    assert result["decision"] == "ALLOW"
+    url, request = session.calls[0]
+    path = "/api/v1/agents/agent-123/authorize"
+    assert url == "http://localhost:8080" + path
+    body = request["data"]
+    assert json.loads(body) == {
+        "capability": "tools:demo:read",
+        "resourceReference": "tool:demo-catalog",
+    }
+    headers = request["headers"]
+    canonical = "\\n".join([
+        "AICyberSentinel-Request-v1",
+        "agent-123",
+        headers["X-Agent-Timestamp"],
+        headers["X-Agent-Nonce"],
+        "POST",
+        path,
+        hashlib.sha256(body).hexdigest(),
+    ])
+    signature = base64.b64decode(headers["X-Agent-Signature"])
+    public_key(identity).verify(signature, canonical.encode("utf-8"))
+
+
+def test_gateway_invokes_tool_only_when_policy_allows():
+    from aicybersentinel import AgentGateway
+
+    class AllowClient:
+        def authorize(self, *args, **kwargs):
+            return {"decision": "ALLOW", "reason": "CAPABILITY_GRANTED"}
+
+    calls = []
+    gateway = AgentGateway(AllowClient(), "agent-123", AgentIdentity.generate())
+
+    result = gateway.invoke(
+        "tools:demo:read",
+        "tool:demo-catalog",
+        lambda value: calls.append(value) or "result",
+        "called",
+    )
+
+    assert result == "result"
+    assert calls == ["called"]
+
+
+def test_gateway_never_invokes_tool_when_policy_denies():
+    from aicybersentinel import AgentGateway
+
+    class DenyClient:
+        def authorize(self, *args, **kwargs):
+            return {"decision": "DENY", "reason": "CAPABILITY_NOT_GRANTED"}
+
+    calls = []
+    gateway = AgentGateway(DenyClient(), "agent-123", AgentIdentity.generate())
+
+    with pytest.raises(PermissionError, match="CAPABILITY_NOT_GRANTED"):
+        gateway.invoke(
+            "tools:demo:write",
+            "data:customer-records",
+            lambda: calls.append("must-not-run"),
+        )
+
+    assert calls == []
