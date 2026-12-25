@@ -41,6 +41,14 @@ The intended operator experience is to discover and inventory AI agents, underst
 
 <p align="center"><em>Illustrative architecture and product direction. See the implementation scope for what is available today.</em></p>
 
+## A connected AI-agent ecosystem
+
+<p align="center">
+  <img src="docs/assets/aicybersentinel-agent-topology.webp" alt="Illustration of multiple AI agents, tools and business systems connected through AICyberSentinel security monitoring" width="100%" />
+</p>
+
+<p align="center"><em>Conceptual topology for illustration. It does not represent live monitoring coverage or production integrations.</em></p>
+
 ## What we are building
 
 | Capability | Purpose |
