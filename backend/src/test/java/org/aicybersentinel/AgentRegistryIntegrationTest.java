@@ -149,7 +149,7 @@ class AgentRegistryIntegrationTest {
                 BASE + "/admin/agents/" + registration.agentId() + "/audit",
                 HttpMethod.GET, new HttpEntity<>(auditHeaders), String.class);
         assertThat(audit.getStatusCode()).isEqualTo(HttpStatus.OK);
-        assertThat(audit.getBody()).contains("AGENT_REGISTERED", "AGENT_VERIFIED", "AGENT_SUSPENDED");
+        assertThat(audit.getBody()).contains("AGENT_REGISTERED", "AGENT_VERIFIED", "AGENT_CAPABILITIES_UPDATED", "AGENT_SUSPENDED");
 
         String body = "{\"eventType\":\"TOOL_ACCESS_DENIED\",\"occurredAt\":\""
                 + Instant.now() + "\",\"severity\":\"HIGH\"}";
