@@ -102,6 +102,38 @@ paths:
           description: Invalid administrative credential
         '503':
           description: Administrative API is not configured
+  /api/v1/admin/agents/{agentId}/audit:
+    get:
+      summary: Read lifecycle audit history for an agent
+      operationId: getAgentAuditHistory
+      parameters:
+        - $ref: '#/components/parameters/AgentId'
+        - name: X-Admin-Key
+          in: header
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Up to 100 most recent lifecycle audit records
+        '401':
+          description: Invalid administrative credential
+  /api/v1/admin/agents/{agentId}/events:
+    get:
+      summary: Read security event history for an agent
+      operationId: getAgentSecurityEventHistory
+      parameters:
+        - $ref: '#/components/parameters/AgentId'
+        - name: X-Admin-Key
+          in: header
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Up to 100 most recent security events
+        '401':
+          description: Invalid administrative credential
   /api/v1/events:
     post:
       summary: Submit a signed security event
