@@ -12,7 +12,7 @@
 <p align="center">
   <img alt="License: Apache 2.0" src="https://img.shields.io/badge/Code-Apache--2.0-blue.svg" />
   <img alt="Specifications: CC BY 4.0" src="https://img.shields.io/badge/Specs-CC%20BY%204.0-lightgrey.svg" />
-  <img alt="Status: early preview" src="https://img.shields.io/badge/Status-early%20preview-orange.svg" />
+  <img alt="Status: early preview" src="https://img.shields.io/badge/Status-v0.1.0--rc.1%20preview-orange.svg" />
 </p>
 
 ## Why AICyberSentinel?
@@ -62,7 +62,7 @@ The intended operator experience is to discover and inventory AI agents, underst
 | Audit and response | Help teams investigate events and make accountable response decisions. |
 | Privacy by design | Minimize data, control retention and keep sensitive content out of the registry. |
 
-## First milestone: v0.1.0 preview
+## First milestone: v0.1.0-rc.1 preview
 
 The first public preview includes a self-hostable agent registry, cryptographic proof of key possession, signed tool-authorization requests with explicit ALLOW/DENY decisions, a reference Python gateway wrapper, structured security-event intake, explainable detection alerts, audit records, PostgreSQL persistence, automated tests and a minimal read-only AgentShield operator console.
 
@@ -77,7 +77,7 @@ The first public preview includes a self-hostable agent registry, cryptographic 
 - [AgentShield console guide](docs/operations/AGENTSHIELD-CONSOLE.md)
 - [Deployment security baseline](docs/operations/DEPLOYMENT-SECURITY.md)
 - [Operations runbook: backup, restore, upgrades and incidents](docs/operations/OPERATIONS-RUNBOOK.md)
-- [v0.1.0 preview candidate release notes](docs/release/RELEASE-NOTES-v0.1.0-preview.md)
+- [v0.1.0-rc.1 preview candidate release notes](docs/release/RELEASE-NOTES-v0.1.0-preview.md)
 - [Continuous security scanning](docs/operations/CONTINUOUS-SECURITY-SCANNING.md)
 
 ## Privacy and GDPR
