@@ -11,7 +11,7 @@ AICyberSentinel should help organizations protect systems without becoming an un
 | Category | v0.1 purpose | Default handling |
 |---|---|---|
 | Agent identifier | Link events to a registered agent | Store a random stable identifier |
-| Operator reference | Identify the accountable organization or service owner | Store a configured organization reference; avoid personal details |
+| Operator reference | Internal link to the accountable organization or service owner | Store an opaque non-personal reference; never expose it in public agent metadata |
 | Public key | Verify proof of possession and authenticate events | Store public key only; private keys remain with the operator |
 | Declared capabilities | Support policy decisions | Store only declared capability identifiers |
 | Challenge nonce and expiry | Verify key possession | Short-lived, single-use; do not retain longer than needed |
@@ -30,6 +30,7 @@ AICyberSentinel should help organizations protect systems without becoming an un
 - Make telemetry opt-in or explicitly configurable by the deploying organization.
 - Separate security event evidence from personal data wherever possible.
 - Keep sample data synthetic.
+- Treat agent display names and resource references as public metadata: never put personal data, prompts, secrets, or confidential business details in them.
 
 ## GDPR accountability
 
