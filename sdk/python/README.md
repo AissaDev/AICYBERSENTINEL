@@ -52,7 +52,7 @@ Use the reference wrapper to request a signed authorization decision before invo
         lambda: "inventory result",
     )
 
-The wrapper invokes the callable only when the server returns `ALLOW`. A `DENY` decision raises `PermissionError` and the server records a `TOOL_ACCESS_DENIED` security event. The server checks administrator-granted capabilities, not the agent's self-declared capabilities.
+The wrapper invokes the callable only when the server returns `ALLOW`. An administrator must first grant the capability to the agent; declared capabilities alone are not sufficient. A `DENY` decision raises `PermissionError` and the server records a `TOOL_ACCESS_DENIED` security event. The server checks administrator-granted capabilities, not the agent's self-declared capabilities.
 
 **Important limitation:** this is an SDK reference wrapper, not a network proxy or sandbox. An agent can bypass it if it can call tools directly. Production enforcement must be placed at the tool/API boundary and direct egress must be restricted.
 
