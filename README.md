@@ -119,14 +119,14 @@ We welcome security reviews, threat-model feedback, protocol proposals, document
 
 ## Licenses
 
-- Original project source code: [MIT + NO CLAUDE License (MITNC-1.0)](LICENSE), a source-available custom license (not OSI-approved open source).
+- Original project source code: [MIT + NO CLAUDE License (MITNC-1.0)](LICENSE), a source-available custom license (not OSI-approved source-available).
 - Normative specifications and documentation: [MIT + NO CLAUDE License (MITNC-1.0)](specification/LICENSE).
 
 The specification materials are also distributed under MITNC-1.0. Third-party components retain their own licenses. Third-party components retain their own licenses. These licenses do not grant rights to the project name, logo or trademarks.
 
 ---
 
-<p align="center"><strong>Open source. Global collaboration. A safer AI ecosystem.</strong></p>
+<p align="center"><strong>source-available. Global collaboration. A safer AI ecosystem.</strong></p>
 
 ## Project discovery
 
