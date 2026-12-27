@@ -18,33 +18,34 @@ import org.springframework.stereotype.Component;
 import org.springframework.web.filter.OncePerRequestFilter;
 
 /**
- * Enforces the event request byte limit before MVC deserializes the request body.
+ * Enforces a signed-agent request byte limit before MVC deserializes request bodies.
  * The bounded read also covers chunked requests without a Content-Length header.
  */
 @Component
 @Order(Ordered.HIGHEST_PRECEDENCE)
 public class EventPayloadLimitFilter extends OncePerRequestFilter {
-    static final int MAX_EVENT_BYTES = 16 * 1024;
+    static final int MAX_SIGNED_REQUEST_BYTES = 16 * 1024;
 
     @Override
     protected boolean shouldNotFilter(HttpServletRequest request) {
         String requestUri = request.getRequestURI();
         String contextPath = request.getContextPath();
         String path = requestUri.substring(contextPath.length());
-        return !"POST".equalsIgnoreCase(request.getMethod())
-                || !"/api/v1/events".equals(path);
+        boolean signedEvent = "/api/v1/events".equals(path);
+        boolean toolAuthorization = path.matches("/api/v1/agents/[^/]+/authorize");
+        return !"POST".equalsIgnoreCase(request.getMethod()) || !(signedEvent || toolAuthorization);
     }
 
     @Override
     protected void doFilterInternal(HttpServletRequest request, HttpServletResponse response,
                                    FilterChain filterChain) throws ServletException, IOException {
-        if (request.getContentLengthLong() > MAX_EVENT_BYTES) {
+        if (request.getContentLengthLong() > MAX_SIGNED_REQUEST_BYTES) {
             reject(response);
             return;
         }
 
-        byte[] body = request.getInputStream().readNBytes(MAX_EVENT_BYTES + 1);
-        if (body.length > MAX_EVENT_BYTES) {
+        byte[] body = request.getInputStream().readNBytes(MAX_SIGNED_REQUEST_BYTES + 1);
+        if (body.length > MAX_SIGNED_REQUEST_BYTES) {
             reject(response);
             return;
         }
@@ -57,7 +58,7 @@ public class EventPayloadLimitFilter extends OncePerRequestFilter {
         response.setCharacterEncoding(StandardCharsets.UTF_8.name());
         response.setContentType("application/json");
         response.getWriter().write("{\"status\":413,\"error\":\"Payload Too Large\","
-                + "\"message\":\"Event payload exceeds 16 KiB\"}");
+                + "\"message\":\"Signed request payload exceeds 16 KiB\"}");
     }
 
     private static final class CachedBodyRequest extends HttpServletRequestWrapper {
@@ -68,37 +69,17 @@ public class EventPayloadLimitFilter extends OncePerRequestFilter {
             this.body = body;
         }
 
-        @Override
-        public int getContentLength() {
-            return body.length;
-        }
-
-        @Override
-        public long getContentLengthLong() {
-            return body.length;
-        }
+        @Override public int getContentLength() { return body.length; }
+        @Override public long getContentLengthLong() { return body.length; }
 
         @Override
         public ServletInputStream getInputStream() {
             ByteArrayInputStream input = new ByteArrayInputStream(body);
             return new ServletInputStream() {
-                @Override
-                public int read() {
-                    return input.read();
-                }
-
-                @Override
-                public boolean isFinished() {
-                    return input.available() == 0;
-                }
-
-                @Override
-                public boolean isReady() {
-                    return true;
-                }
-
-                @Override
-                public void setReadListener(ReadListener readListener) {
+                @Override public int read() { return input.read(); }
+                @Override public boolean isFinished() { return input.available() == 0; }
+                @Override public boolean isReady() { return true; }
+                @Override public void setReadListener(ReadListener readListener) {
                     throw new UnsupportedOperationException("Asynchronous reads are not supported");
                 }
             };

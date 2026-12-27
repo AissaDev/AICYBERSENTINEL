@@ -33,3 +33,6 @@ jobs:
       - name: Run tests
         run: python -m pytest -q
         working-directory: sdk/python
+      - name: Compile SDK and examples
+        run: python -m compileall -q src examples
+        working-directory: sdk/python

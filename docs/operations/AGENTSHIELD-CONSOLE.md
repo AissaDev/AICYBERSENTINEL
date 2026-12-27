@@ -10,6 +10,10 @@
 4. Select **Connect** to load the latest agent inventory and security alerts.
 5. Use **Refresh** to request updated data or **Disconnect** to clear the key from the page's memory.
 
+## Populate a local demo instance
+
+From `sdk/python`, install the SDK and follow the [end-to-end demo instructions](../../sdk/python/examples/README.md). The example creates a verified agent and submits a synthetic signal so the console is not empty. It uses no real attack payload or customer data.
+
 ## What it displays
 
 - Up to 100 most recently registered agent identities.
@@ -27,6 +31,10 @@ The console is intentionally read-only. Lifecycle changes and permission grants 
 - The local Compose stack binds to loopback. For access beyond localhost, use HTTPS and a trusted management network.
 - The console displays agent metadata and alert summaries, not prompts or model conversation content.
 - The latest-100 limit is a preview constraint, not full pagination or long-term reporting.
+
+## Policy enforcement
+
+The Python SDK can request a signed policy decision before invoking a tool. Denied calls are recorded as `TOOL_ACCESS_DENIED` events and can contribute to repeated-denial detection. The reference wrapper only protects calls routed through it; it cannot observe or block direct tool calls that bypass the wrapper.
 
 ## Interpreting alerts
 

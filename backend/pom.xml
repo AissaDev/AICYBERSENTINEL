@@ -9,7 +9,7 @@
   </parent>
   <groupId>org.aicybersentinel</groupId>
   <artifactId>agent-registry</artifactId>
-  <version>0.1.0-SNAPSHOT</version>
+  <version>0.1.0-rc.1</version>
   <name>AICyberSentinel Agent Registry</name>
   <description>Reference service for AI agent identity, proof of possession and security event intake.</description>
   <properties>

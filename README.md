@@ -12,7 +12,7 @@
 <p align="center">
   <img alt="License: Apache 2.0" src="https://img.shields.io/badge/Code-Apache--2.0-blue.svg" />
   <img alt="Specifications: CC BY 4.0" src="https://img.shields.io/badge/Specs-CC%20BY%204.0-lightgrey.svg" />
-  <img alt="Status: early preview" src="https://img.shields.io/badge/Status-early%20preview-orange.svg" />
+  <img alt="Status: v0.1.0-rc.1 preview" src="https://img.shields.io/badge/Status-v0.1.0--rc.1%20preview-orange.svg" />
 </p>
 
 ## Why AICyberSentinel?
@@ -41,31 +41,43 @@ The intended operator experience is to discover and inventory AI agents, underst
 
 <p align="center"><em>Illustrative architecture and product direction. See the implementation scope for what is available today.</em></p>
 
+## A connected AI-agent ecosystem
+
+<p align="center">
+  <img src="docs/assets/aicybersentinel-agent-topology.webp" alt="Illustration of multiple AI agents, tools and business systems connected through AICyberSentinel security monitoring" width="100%" />
+</p>
+
+<p align="center"><em>Conceptual topology for illustration. It does not represent live monitoring coverage or production integrations.</em></p>
+
 ## What we are building
 
 | Capability | Purpose |
 |---|---|
-| Agent identity | Know which agent is connecting and who operates it. |
-| Agent SDK | Integrate Python agents using local Ed25519 keys and signed security-event requests. |
+| Agent identity | Know which agent key is connecting and the opaque operator reference it declares; this preview does not independently verify legal operator identity. |
+| Agent SDK | Integrate Python agents using local Ed25519 keys, signed policy checks and security-event requests. |
 | Registration and lifecycle | Track enrollment, verification, suspension and revocation. |
-| Access control | Apply explicit, least-privilege permissions; declared capabilities never grant access by themselves. |
+| Access control | Signed agent requests receive explicit authorization decisions; the reference SDK gateway wrapper blocks ungranted tool callables only when the agent routes calls through that wrapper. |
 | Security monitoring | Collect structured security signals without collecting full prompts by default. |
 | Threat detection | Apply explainable baseline rules and highlight suspicious patterns with evidence and uncertainty. |
 | Audit and response | Help teams investigate events and make accountable response decisions. |
 | Privacy by design | Minimize data, control retention and keep sensitive content out of the registry. |
 
-## First milestone: v0.1.0 preview
+## First milestone: v0.1.0-rc.1 preview
 
-The first public preview includes a self-hostable agent registry, cryptographic proof of key possession, structured security-event intake, a least-privilege policy baseline, explainable detection alerts, a Python agent SDK, audit records, PostgreSQL persistence, automated tests and a minimal read-only AgentShield operator console.
+The first public preview includes a self-hostable agent registry, cryptographic proof of key possession, signed tool-authorization requests with explicit ALLOW/DENY decisions, a reference Python gateway wrapper, structured security-event intake, explainable detection alerts, audit records, PostgreSQL persistence, automated tests and a minimal read-only AgentShield operator console.
 
 - [Python SDK](sdk/python/README.md)
+- [Run the end-to-end demo](sdk/python/examples/README.md)
 - [Detection rules](docs/detection/RULES.md)
 - [v0.1.0 product scope](docs/product/V0.1-SCOPE.md)
 - [Implementation architecture](docs/architecture/DECISIONS-V0.1.md)
+- [Agent gateway and policy enforcement](docs/architecture/AGENT-GATEWAY.md)
 - [Release readiness checklist](docs/release/RELEASE-CHECKLIST.md)
-- [Backend quick start](backend/README.md)\n- [AgentShield console guide](docs/operations/AGENTSHIELD-CONSOLE.md)
+- [Backend quick start](backend/README.md)
+- [AgentShield console guide](docs/operations/AGENTSHIELD-CONSOLE.md)
 - [Deployment security baseline](docs/operations/DEPLOYMENT-SECURITY.md)
-- [Continuous security scanning](docs/operations/CONTINUOUS-SECURITY-SCANNING.md)
+- [Operations runbook: backup, restore, upgrades and incidents](docs/operations/OPERATIONS-RUNBOOK.md)
+- [v0.1.0-rc.1 preview candidate release notes](docs/release/RELEASE-NOTES-v0.1.0-preview.md)
 - [Continuous security scanning](docs/operations/CONTINUOUS-SECURITY-SCANNING.md)
 
 ## Privacy and GDPR
@@ -89,7 +101,7 @@ Read the [data protection baseline](docs/privacy/DATA-PROTECTION.md).
 
 AICyberSentinel is an early-stage, experimental open-source initiative. It is not yet a production-ready security product, a recognized international standard, a global registration authority or a certification scheme. No system can guarantee detection or prevention of every cyberattack. Do not rely on early prototypes as the only protection for production systems.
 
-The current preview does not inspect all tool traffic, monitor activity that bypasses integrations, automatically block arbitrary production actions, or certify GDPR compliance. See the [v0.1.0 scope](docs/product/V0.1-SCOPE.md).
+The current preview does not inspect all tool traffic or monitor activity that bypasses integrations. The Python gateway wrapper can be bypassed if an agent calls tools directly; production enforcement must be placed at the tool/API boundary and direct egress must be restricted. The preview does not automatically block arbitrary production actions or certify GDPR compliance. See the [v0.1.0 scope](docs/product/V0.1-SCOPE.md).
 
 ## Contributing and security reports
 
@@ -115,3 +127,9 @@ These licenses do not grant rights to the project name, logo or trademarks.
 ---
 
 <p align="center"><strong>Open source. Global collaboration. A safer AI ecosystem.</strong></p>
+
+## Project discovery
+
+AICYBERSENTINEL is an open-source AI cybersecurity and threat-monitoring project exploring detection, analysis and reporting of suspicious activity in AI-enabled environments. It focuses on security observability, agent and model risk signals, threat intelligence workflows and explainable alerts. Project capabilities and maturity should be assessed from the implemented modules and tests; it should not be treated as a certified intrusion detection or prevention system.
+
+<!-- search-discovery-summary -->
