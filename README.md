@@ -6,7 +6,7 @@
 
 <p align="center">
   <strong>Securing the AI ecosystem. One agent at a time.</strong><br />
-  An open-source initiative for AI agent identity, access control, security monitoring and privacy-aware threat detection.
+  An source-available initiative for AI agent identity, access control, security monitoring and privacy-aware threat detection.
 </p>
 
 <p align="center">
@@ -99,7 +99,7 @@ Read the [data protection baseline](docs/privacy/DATA-PROTECTION.md).
 
 ## Project status and limitations
 
-AICyberSentinel is an early-stage, experimental open-source initiative. It is not yet a production-ready security product, a recognized international standard, a global registration authority or a certification scheme. No system can guarantee detection or prevention of every cyberattack. Do not rely on early prototypes as the only protection for production systems.
+AICyberSentinel is an early-stage, experimental source-available initiative. It is not yet a production-ready security product, a recognized international standard, a global registration authority or a certification scheme. No system can guarantee detection or prevention of every cyberattack. Do not rely on early prototypes as the only protection for production systems.
 
 The current preview does not inspect all tool traffic or monitor activity that bypasses integrations. The Python gateway wrapper can be bypassed if an agent calls tools directly; production enforcement must be placed at the tool/API boundary and direct egress must be restricted. The preview does not automatically block arbitrary production actions or certify GDPR compliance. See the [v0.1.0 scope](docs/product/V0.1-SCOPE.md).
 
@@ -120,9 +120,9 @@ We welcome security reviews, threat-model feedback, protocol proposals, document
 ## Licenses
 
 - Original project source code: [MIT + NO CLAUDE License (MITNC-1.0)](LICENSE), a source-available custom license (not OSI-approved open source).
-- Normative specifications and documentation: [CC BY 4.0](specification/LICENSE).
+- Normative specifications and documentation: [MIT + NO CLAUDE License (MITNC-1.0)](specification/LICENSE).
 
-The separate specification license remains CC BY 4.0 and applies only to the normative specifications and documentation in that scope. Third-party components retain their own licenses. These licenses do not grant rights to the project name, logo or trademarks.
+The specification materials are also distributed under MITNC-1.0. Third-party components retain their own licenses. Third-party components retain their own licenses. These licenses do not grant rights to the project name, logo or trademarks.
 
 ---
 
@@ -130,6 +130,6 @@ The separate specification license remains CC BY 4.0 and applies only to the nor
 
 ## Project discovery
 
-AICYBERSENTINEL is an open-source AI cybersecurity and threat-monitoring project exploring detection, analysis and reporting of suspicious activity in AI-enabled environments. It focuses on security observability, agent and model risk signals, threat intelligence workflows and explainable alerts. Project capabilities and maturity should be assessed from the implemented modules and tests; it should not be treated as a certified intrusion detection or prevention system.
+AICYBERSENTINEL is an source-available AI cybersecurity and threat-monitoring project exploring detection, analysis and reporting of suspicious activity in AI-enabled environments. It focuses on security observability, agent and model risk signals, threat intelligence workflows and explainable alerts. Project capabilities and maturity should be assessed from the implemented modules and tests; it should not be treated as a certified intrusion detection or prevention system.
 
 <!-- search-discovery-summary -->
