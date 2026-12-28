@@ -13,7 +13,7 @@ RUN --mount=type=cache,target=/root/.m2,sharing=locked \
       sleep $((attempt * 10)); \
     done; exit 1
 
-FROM eclipse-temurin:21-jre
+FROM eclipse-temurin:25-jre
 WORKDIR /app
 RUN groupadd --system app && useradd --system --gid app app
 COPY --from=build /workspace/target/agent-registry-0.1.0-rc.1.jar /app/app.jar
